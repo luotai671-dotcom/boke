@@ -1,0 +1,79 @@
+{
+  "version": "2026.12",
+  "updatedAt": "2026-12-07",
+  "dimensions": [
+    {
+      "id": "tier1-core",
+      "name": "一级核心关键词（核心流量）",
+      "keywords": [
+        { "term": "机场推荐", "intent": "commercial", "priority": "P0", "cluster": "core-brand", "entities": ["闪电鼠", "大佬云", "机场博客"], "targetUrl": "/" },
+        { "term": "机场排行与排行榜", "intent": "commercial", "priority": "P0", "cluster": "core-brand", "entities": ["Top 23 榜单", "晚高峰测速"], "targetUrl": "/nodes-lab/" },
+        { "term": "机场评测与导航大全", "intent": "informational", "priority": "P0", "cluster": "core-brand", "entities": ["独立评测", "品牌档案"], "targetUrl": "/reviews/" }
+      ]
+    },
+    {
+      "id": "tier2-commercial",
+      "name": "二级商业关键词（购买决策）",
+      "keywords": [
+        { "term": "便宜高性价比月付机场", "intent": "transactional", "priority": "P0", "cluster": "pricing-database", "entities": ["8元月付", "闪电鼠", "大佬云", "榴莲云"], "targetUrl": "/pricing/" },
+        { "term": "机场优惠码与套餐性价比排行", "intent": "transactional", "priority": "P0", "cluster": "decision-tools", "entities": ["sd88", "dly88", "单GB精算"], "targetUrl": "/tools/" }
+      ]
+    },
+    {
+      "id": "tier3-brand",
+      "name": "三级品牌关键词（精准转化）",
+      "keywords": [
+        { "term": "闪电鼠机场评测官网入口与优惠码 sd88", "intent": "transactional", "priority": "P0", "cluster": "ai-dev-network", "entities": ["闪电鼠", "sd88", "IEPL+内网专线"], "targetUrl": "/reviews/shandianshu-review/" },
+        { "term": "大佬云机场评测与优惠码 dly88", "intent": "transactional", "priority": "P0", "cluster": "ai-dev-network", "entities": ["大佬云", "dly88", "IEPL"], "targetUrl": "/reviews/dalaoyun-review/" },
+        { "term": "神行加速评测与优惠码 sx0077", "intent": "commercial", "priority": "P1", "cluster": "ai-dev-network", "entities": ["神行加速", "sx0077"], "targetUrl": "/reviews/shenxing-review/" },
+        { "term": "榴莲云机场评测与优惠码 ll88", "intent": "commercial", "priority": "P1", "cluster": "ai-dev-network", "entities": ["榴莲云", "ll88"], "targetUrl": "/reviews/liulianyun-review/" }
+      ]
+    },
+    {
+      "id": "use-cases",
+      "name": "使用场景关键词（细分需求）",
+      "keywords": [
+        { "term": "ChatGPT Claude Gemini 稳定 AI 机场", "intent": "commercial", "priority": "P0", "cluster": "ai-dev-network", "entities": ["Claude", "ChatGPT", "原生IP"], "targetUrl": "/rankings/best-for-ai/" },
+        { "term": "闪电鼠 vs 大佬云 对比与平替选择", "intent": "commercial", "priority": "P0", "cluster": "ai-dev-network", "entities": ["闪电鼠", "大佬云"], "targetUrl": "/rankings/shandianshu-vs-dalaoyun/" }
+      ]
+    },
+    {
+      "id": "clients-software",
+      "name": "客户端与软件关键词（技术流量）",
+      "keywords": [
+        { "term": "Clash Verge Rev Shadowrocket sing-box 客户端推荐与兼容性", "intent": "informational", "priority": "P0", "cluster": "clients-db", "entities": ["Clash Verge Rev", "Shadowrocket", "sing-box", "v2rayN"], "targetUrl": "/clients/" }
+      ]
+    },
+    {
+      "id": "lines-performance",
+      "name": "线路与性能关键词（专业技术）",
+      "keywords": [
+        { "term": "IEPL 与 IPLC 专线机场区别", "intent": "informational", "priority": "P1", "cluster": "ai-dev-network", "entities": ["IEPL", "IPLC"], "targetUrl": "/wiki/iepl-vs-iplc/" },
+        { "term": "VLESS Reality 协议性能与延迟优势", "intent": "informational", "priority": "P1", "cluster": "ai-dev-network", "entities": ["VLESS", "Reality"], "targetUrl": "/wiki/vless-reality-protocol/" }
+      ]
+    },
+    {
+      "id": "guides-troubleshooting",
+      "name": "教程与故障关键词（长尾流量）",
+      "keywords": [
+        { "term": "Clash Verge Rev 分流规则与 TUN 模式 DNS 配置", "intent": "informational", "priority": "P0", "cluster": "ai-dev-network", "entities": ["TUN模式", "Fake-IP", "分流规则"], "targetUrl": "/guides/clash-verge-rev-split-rules/" },
+        { "term": "机场订阅失败 节点超时 无法连接排查指南", "intent": "informational", "priority": "P0", "cluster": "ai-dev-network", "entities": ["订阅失败", "节点超时", "订阅格式不兼容"], "targetUrl": "/guides/clash-verge-subscription-troubleshooting/" }
+      ]
+    },
+    {
+      "id": "risk-alternative",
+      "name": "风险与替代关键词（风控决策）",
+      "keywords": [
+        { "term": "机场跑路预警 避坑指南与免费机场风险", "intent": "informational", "priority": "P0", "cluster": "risk-intelligence", "entities": ["跑路预警", "9.9元灵车"], "targetUrl": "/guides/airport-scam-risk-checklist/" }
+      ]
+    },
+    {
+      "id": "vpn-extension",
+      "name": "VPN 与加速器扩展关键词（关联流量）",
+      "keywords": [
+        { "term": "VPN 与机场区别 付费 VPN 与代理软件对比", "intent": "informational", "priority": "P1", "cluster": "ai-dev-network", "entities": ["VPN对比", "付费VPN", "代理分流"], "targetUrl": "/guides/vpn-vs-airport-difference/" },
+        { "term": "全站专题集群与 HTML 网站地图", "intent": "navigational", "priority": "P1", "cluster": "core-brand", "entities": ["专题集群", "知识地图"], "targetUrl": "/topics/" }
+      ]
+    }
+  ]
+}

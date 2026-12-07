@@ -1,0 +1,135 @@
+---
+import BrandLogo from './BrandLogo.astro';
+import { SITE } from '../config/site';
+---
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <BrandLogo />
+      <p class="footer-tagline">{SITE.tagline}</p>
+      <p class="footer-compliance">{SITE.complianceNote}</p>
+      <p class="footer-tg">
+        Telegram 联系与合作：
+        <a href={SITE.telegram.channelUrl} target="_blank" rel="nofollow noopener">
+          {SITE.telegram.handle}
+        </a>
+      </p>
+    </div>
+
+    <div class="footer-col">
+      <h4>2027 机场推荐与实测排行</h4>
+      <ul>
+        <li><a href="/rankings/2027-airport-recommendation-guide/">2027 机场推荐总指南</a></li>
+        <li><a href="/nodes-lab/">2027 机场排行榜（23 家）</a></li>
+        <li><a href="/rankings/budget-airport-under-10-yuan/">¥8–15 便宜月付机场推荐</a></li>
+        <li><a href="/rankings/best-for-ai/">ChatGPT / Claude 专用机场</a></li>
+        <li><a href="/rankings/streaming-4k-airport-picks/">Netflix / 4K 流媒体机场</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>热门品牌评测与价格对比</h4>
+      <ul>
+        <li><a href="/reviews/shandianshu-review/">闪电鼠评测（优惠码 sd88）</a></li>
+        <li><a href="/reviews/dalaoyun-review/">大佬云评测（优惠码 dly88）</a></li>
+        <li><a href="/rankings/shandianshu-vs-dalaoyun/">闪电鼠 vs 大佬云对比</a></li>
+        <li><a href="/pricing/">机场套餐价格对比数据库</a></li>
+        <li><a href="/tools/">机场预算与单 GB 精算器</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>客户端教程、AI 配置与避坑</h4>
+      <ul>
+        <li><a href="/guides/ai-tools-network-guide/">主流 AI 工具网络配置教程</a></li>
+        <li><a href="/clients/">Windows / iOS / 安卓客户端</a></li>
+        <li><a href="/guides/clash-verge-rev-split-rules/">Clash Verge Rev 分流规则</a></li>
+        <li><a href="/guides/clash-verge-subscription-troubleshooting/">订阅失败与节点超时排查</a></li>
+        <li><a href="/guides/airport-scam-risk-checklist/">机场跑路预警与避坑清单</a></li>
+        <li><a href="/topics/">全站地图</a> · <a href="/sitemap.xml">Sitemap</a> · <a href="/llms.txt">LLMs</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>&copy; 2027 {SITE.name} · {SITE.cnName}. All rights reserved.</span>
+    <span class="mono">TG: {SITE.telegram.handle} · Built for Core Web Vitals &amp; GEO</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 4rem;
+    background: var(--bg-canvas-alt);
+    border-top: 1px solid var(--border-warm);
+    padding: 3rem 0 2rem;
+    font-size: 0.86rem;
+    color: var(--ink-secondary);
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr 1fr 1fr;
+    gap: 1.75rem;
+  }
+  .footer-tagline {
+    margin: 0.85rem 0 0.55rem;
+    color: var(--ink-primary);
+    font-weight: 500;
+  }
+  .footer-compliance {
+    font-size: 0.79rem;
+    line-height: 1.6;
+    color: var(--ink-muted);
+    margin-bottom: 0.65rem;
+  }
+  .footer-tg {
+    margin: 0;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+  .footer-col h4 {
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    font-weight: 700;
+    margin: 0 0 0.75rem;
+    color: var(--ink-primary);
+  }
+  .footer-col ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .footer-col li {
+    margin-bottom: 0.45rem;
+  }
+  .footer-col a {
+    color: var(--ink-secondary);
+    text-decoration: none;
+  }
+  .footer-col a:hover {
+    color: var(--accent-deep);
+    text-decoration: underline;
+  }
+  .footer-bottom {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-warm);
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+  @media (max-width: 960px) {
+    .footer-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

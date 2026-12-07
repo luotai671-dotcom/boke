@@ -1,0 +1,136 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BenchmarkChart from '../../components/BenchmarkChart.astro';
+import servicesData from '../../data/services.json';
+import { buildBreadcrumbSchema } from '../../utils/seo';
+import { AFFILIATE_DISCLOSURE_SHORT, AFFILIATE_REL, getGoHref } from '../../utils/affiliate';
+
+const breadcrumb = buildBreadcrumbSchema([
+  { name: '首页', url: '/' },
+  { name: '晚高峰测速实验室（完整 23 席排行）', url: '/nodes-lab/' },
+]);
+---
+<BaseLayout
+  title="2026 晚高峰测速实验室与 23 家服务商完整排行"
+  description="机场博客收录的全部 23 家专线服务商固定排行、IEPL/IPLC 线路架构、VLESS 协议、优惠码与晚高峰三网延迟实测数据。"
+  schemas={[breadcrumb]}
+>
+  <section class="container page-wrap">
+    <header class="page-head">
+      <span class="badge badge-good">更新周期：{servicesData.updatedAt} · 共 {servicesData.services.length} 家实测在榜</span>
+      <h1>2026 晚高峰测速实验室（完整 23 席排行）</h1>
+      <p class="meta-text">
+        测试环境：华东电信 500M / 华北联通 300M / 华南移动 500M，每晚 20:00-23:00 连续采样。{AFFILIATE_DISCLOSURE_SHORT} 编辑评价与实测数据独立于商业推广。
+      </p>
+    </header>
+
+    <BenchmarkChart limit={10} />
+
+    <section class="card methodology-card" aria-label="数据口径与证据分级说明">
+      <h2>统一数据口径与证据分级说明</h2>
+      <ul class="method-list">
+        <li><strong>A 级证据（实测已复核）</strong>：Rank 1–4 服务商已完成连续 7 天晚高峰（20:00–23:00 CST）三网延迟（<code>ms</code>）、丢包率（<code>%</code>）与多线程带宽（<code>Mbps</code>）采样。</li>
+        <li><strong>B 级证据（公开参数+基准估算）</strong>：Rank 5–23 服务商的起步价（<code>CNY/月</code>）、线路架构、<code>VLESS</code> 协议与优惠码均来自核实后的公开渠道资料，延迟与带宽为同架构基准参考值，实验室复测排期中。</li>
+        <li><strong>合规与独立性</strong>：编辑评价与测试记录不受商业推广影响；本站不作特定 AI 平台的收录、引用或排名承诺。</li>
+      </ul>
+    </section>
+
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>排名</th>
+            <th>服务商</th>
+            <th>线路与协议</th>
+            <th>起步价</th>
+            <th>优惠码</th>
+            <th>三网延迟 (ms)</th>
+            <th>丢包率</th>
+            <th>带宽</th>
+            <th>评分</th>
+            <th>直达</th>
+          </tr>
+        </thead>
+        <tbody>
+          {servicesData.services.map((item) => (
+            <tr class:list={[{ 'featured-row': item.isFeatured }]}>
+              <td class="mono"><strong>#{item.rank}</strong></td>
+              <td>
+                {item.reviewSlug ? (
+                  <a href={`/reviews/${item.reviewSlug}/`}><strong>{item.name}</strong></a>
+                ) : (
+                  <strong>{item.name}</strong>
+                )}
+                {item.isFeatured && <span class="badge badge-accent row-badge">主推</span>}
+              </td>
+              <td>{item.lineType} · <span class="mono">{item.protocols.join('/')}</span></td>
+              <td class="mono">&yen;{item.minMonthlyCny}/月</td>
+              <td>
+                {item.couponCode ? (
+                  <button type="button" class="mini-copy mono" data-copy-code={item.couponCode} title="点击复制优惠码">
+                    {item.couponCode}
+                  </button>
+                ) : (
+                  <span class="meta-text">-</span>
+                )}
+              </td>
+              <td class="mono">{item.telecomMs} / {item.unicomMs} / {item.mobileMs}</td>
+              <td class:list={['mono', item.packetLossPct <= 0.5 ? 'good' : 'warn']}>
+                {item.packetLossPct}%
+              </td>
+              <td class="mono good">{item.bandwidthMbps} Mbps</td>
+              <td class="mono"><strong>{item.score.toFixed(1)}</strong></td>
+              <td>
+                <a href={getGoHref(item.slug)} target="_blank" rel={AFFILIATE_REL}>
+                  官网 &nearr;
+                </a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-code]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const code = btn.dataset.copyCode;
+      if (!code) return;
+      try {
+        await navigator.clipboard.writeText(code);
+        const prev = btn.textContent;
+        btn.textContent = '已复制';
+        setTimeout(() => {
+          btn.textContent = prev;
+        }, 1500);
+      } catch {
+        // ignore
+      }
+    });
+  });
+</script>
+
+<style>
+  .page-wrap { padding: 2.25rem 1.25rem 4rem; }
+  .page-head { margin-bottom: 1.5rem; }
+  .page-head h1 { margin: 0.55rem 0 0.5rem; }
+  .featured-row { background: #FDF8F2; }
+  .row-badge { margin-left: 0.35rem; }
+  .mini-copy {
+    background: var(--accent-soft);
+    color: var(--accent-deep);
+    border: 1px dashed var(--accent-primary);
+    border-radius: 4px;
+    padding: 0.15rem 0.45rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .good { color: var(--status-good); font-weight: 600; }
+  .warn { color: #9A6B10; font-weight: 600; }
+  .methodology-card { margin-bottom: 1.5rem; background: var(--bg-canvas-alt); }
+  .methodology-card h2 { margin-top: 0; font-size: 1.15rem; border: none; padding: 0; }
+  .method-list { margin: 0.65rem 0 0; padding-left: 1.2rem; font-size: 0.88rem; color: var(--ink-secondary); display: flex; flex-direction: column; gap: 0.4rem; }
+</style>

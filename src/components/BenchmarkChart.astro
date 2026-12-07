@@ -1,0 +1,133 @@
+---
+import servicesData from '../data/services.json';
+
+interface Props {
+  limit?: number;
+}
+
+const { limit = 10 } = Astro.props;
+const items = servicesData.services.slice(0, limit);
+const maxBw = 600;
+const rowHeight = 36;
+const labelWidth = 112;
+const barAreaWidth = 400;
+const svgWidth = 680;
+const svgHeight = items.length * rowHeight + 56;
+const ticks = [0, 200, 400, 600];
+---
+<section class="card chart-card" aria-label="晚高峰性能对比可视化图表">
+  <div class="chart-head">
+    <div>
+      <span class="badge badge-accent">Data Visualization</span>
+      <h3>Top {limit} 晚高峰实测带宽（Mbps）与电信延迟对比</h3>
+    </div>
+    <div class="chart-legend meta-text">
+      <span class="legend-item"><i class="dot dot-featured"></i> 本期主推（闪电鼠）</span>
+      <span class="legend-item"><i class="dot dot-bw"></i> 其余上榜专线</span>
+    </div>
+  </div>
+
+  <div class="svg-scroll">
+    <svg
+      viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+      width="100%"
+      role="img"
+      aria-label="Top 10 服务商晚高峰带宽与电信延迟对比柱状图"
+    >
+      {ticks.map((t) => {
+        const tx = labelWidth + Math.round((t / maxBw) * barAreaWidth);
+        return (
+          <g>
+            <line
+              x1={tx}
+              y1="14"
+              x2={tx}
+              y2={items.length * rowHeight + 18}
+              stroke="#E8E2D9"
+              stroke-dasharray={t === 0 ? undefined : '3 3'}
+            />
+            <text
+              x={tx}
+              y={items.length * rowHeight + 38}
+              font-size="11"
+              font-family="monospace"
+              fill="#8E857D"
+              text-anchor="middle"
+            >
+              {t} Mbps
+            </text>
+          </g>
+        );
+      })}
+
+      {items.map((item, idx) => {
+        const y = 20 + idx * rowHeight;
+        const bwWidth = Math.round((Math.min(item.bandwidthMbps, maxBw) / maxBw) * barAreaWidth);
+        const fill = item.isFeatured ? '#D96B27' : '#2E7D5B';
+        return (
+          <g>
+            <text
+              x="0"
+              y={y + 15}
+              font-size="13"
+              font-weight={item.isFeatured ? '700' : '500'}
+              fill="#2C2825"
+            >
+              #{item.rank} {item.name}
+            </text>
+            <rect
+              x={labelWidth}
+              y={y + 3}
+              width={barAreaWidth}
+              height="15"
+              rx="4"
+              fill="#F3EFE8"
+            />
+            <rect
+              x={labelWidth}
+              y={y + 3}
+              width={bwWidth}
+              height="15"
+              rx="4"
+              fill={fill}
+            />
+            <text
+              x={labelWidth + barAreaWidth + 14}
+              y={y + 15}
+              font-size="12"
+              font-family="monospace"
+              fill="#2C2825"
+            >
+              {item.bandwidthMbps} Mbps · {item.telecomMs}ms
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  </div>
+
+  <p class="chart-note meta-text">
+    注：Rank 1–4 为连续 7 天晚高峰（20:00–23:00 CST）实测数值，Rank 5–10 为同架构基准参考值。
+  </p>
+</section>
+
+<style>
+  .chart-card { margin: 1.5rem 0 2rem; }
+  .chart-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+  .chart-head h3 { margin: 0.4rem 0 0; }
+  .chart-legend { display: flex; gap: 1rem; font-size: 0.82rem; flex-wrap: wrap; }
+  .legend-item { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .dot-bw { background: #2E7D5B; }
+  .dot-featured { background: #D96B27; }
+  .svg-scroll { overflow-x: auto; }
+  svg { min-width: 560px; height: auto; display: block; }
+  .chart-note { margin: 0.65rem 0 0; font-size: 0.78rem; color: var(--ink-muted); }
+</style>

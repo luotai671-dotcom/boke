@@ -1,0 +1,95 @@
+{
+  "updatedAt": "2026-12-07",
+  "clients": [
+    {
+      "name": "Clash Verge Rev",
+      "kernel": "Mihomo (Clash Meta)",
+      "platforms": ["Windows", "macOS", "Linux"],
+      "protocols": ["VLESS", "Trojan", "Hysteria2", "Shadowsocks-2022"],
+      "price": "免费开源",
+      "recommendedFor": "桌面端主力首选（AI 分流与 TUN 模式最稳）",
+      "guideUrl": "/guides/windows-client-setup-guide/"
+    },
+    {
+      "name": "FlClash",
+      "kernel": "Mihomo (Clash Meta)",
+      "platforms": ["Windows", "macOS", "Android", "Linux"],
+      "protocols": ["VLESS", "Trojan", "Hysteria2", "Shadowsocks-2022"],
+      "price": "免费开源",
+      "recommendedFor": "跨平台统一体验（UI 简洁适合新手）",
+      "guideUrl": "/guides/windows-client-setup-guide/"
+    },
+    {
+      "name": "v2rayN",
+      "kernel": "Xray-core / sing-box",
+      "platforms": ["Windows", "Linux"],
+      "protocols": ["VLESS", "Reality", "Trojan", "Hysteria2"],
+      "price": "免费开源",
+      "recommendedFor": "Windows 轻量与原生 Xray 协议兼容",
+      "guideUrl": "/wiki/vless-reality-protocol/"
+    },
+    {
+      "name": "v2rayNG",
+      "kernel": "Xray-core",
+      "platforms": ["Android"],
+      "protocols": ["VLESS", "Reality", "Trojan", "Shadowsocks"],
+      "price": "免费开源",
+      "recommendedFor": "安卓手机轻量日常使用",
+      "guideUrl": "/wiki/vless-reality-protocol/"
+    },
+    {
+      "name": "Shadowrocket (小火箭)",
+      "kernel": "自研多协议内核",
+      "platforms": ["iOS", "macOS (M系列)"],
+      "protocols": ["VLESS", "Reality", "Trojan", "Hysteria2", "Shadowsocks"],
+      "price": "一次性付费 ($2.99 美区 App Store)",
+      "recommendedFor": "iOS 端装机必备，兼容性最佳",
+      "guideUrl": "/guides/ios-client-setup-guide/"
+    },
+    {
+      "name": "Stash",
+      "kernel": "Clash 兼容内核",
+      "platforms": ["iOS", "macOS"],
+      "protocols": ["VLESS", "Trojan", "Hysteria2", "Shadowsocks"],
+      "price": "一次性付费",
+      "recommendedFor": "苹果生态 Clash 规则同步用户",
+      "guideUrl": "/guides/ios-client-setup-guide/"
+    },
+    {
+      "name": "sing-box",
+      "kernel": "sing-box",
+      "platforms": ["Windows", "macOS", "iOS", "Android", "Linux"],
+      "protocols": ["VLESS", "Reality", "Trojan", "Hysteria2", "Shadowsocks-2022"],
+      "price": "免费开源",
+      "recommendedFor": "进阶开发者与全平台统一内核",
+      "guideUrl": "/guides/clash-verge-rev-split-rules/"
+    },
+    {
+      "name": "Hiddify",
+      "kernel": "sing-box",
+      "platforms": ["Windows", "macOS", "iOS", "Android", "Linux"],
+      "protocols": ["VLESS", "Reality", "Trojan", "Hysteria2"],
+      "price": "免费开源",
+      "recommendedFor": "零门槛全平台一键订阅导入",
+      "guideUrl": "/guides/clash-verge-subscription-troubleshooting/"
+    },
+    {
+      "name": "Karing",
+      "kernel": "sing-box",
+      "platforms": ["Windows", "macOS", "iOS", "Android"],
+      "protocols": ["VLESS", "Reality", "Trojan", "Hysteria2"],
+      "price": "免费开源",
+      "recommendedFor": "支持 Clash 与 sing-box 混合配置",
+      "guideUrl": "/guides/clash-verge-subscription-troubleshooting/"
+    },
+    {
+      "name": "OpenClash",
+      "kernel": "Mihomo (Clash Meta)",
+      "platforms": ["软路由 (OpenWrt)"],
+      "protocols": ["VLESS", "Trojan", "Hysteria2", "Shadowsocks-2022"],
+      "price": "免费开源",
+      "recommendedFor": "家庭/办公局域网透明网关与多设备覆盖",
+      "guideUrl": "/guides/clash-verge-rev-split-rules/"
+    }
+  ]
+}

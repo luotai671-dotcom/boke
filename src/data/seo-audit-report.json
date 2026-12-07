@@ -1,0 +1,29 @@
+{
+  "generatedAt": "2026-12-07T12:26:33.059Z",
+  "totalDimensions": 9,
+  "totalExistingUrls": 42,
+  "missingKeywordTargets": [],
+  "brandReviewGaps": [],
+  "comparisonSuggestions": [
+    {
+      "term": "闪电鼠 vs 神行加速 对比评测",
+      "suggestedUrl": "/rankings/shandianshu-vs-shenxing/",
+      "priority": "P1"
+    },
+    {
+      "term": "闪电鼠 vs 榴莲云 对比评测",
+      "suggestedUrl": "/rankings/shandianshu-vs-liulianyun/",
+      "priority": "P2"
+    },
+    {
+      "term": "闪电鼠 vs 云界线 对比评测",
+      "suggestedUrl": "/rankings/shandianshu-vs-yunjiexian/",
+      "priority": "P2"
+    },
+    {
+      "term": "闪电鼠 vs 环球梯 对比评测",
+      "suggestedUrl": "/rankings/shandianshu-vs-huanqiuti/",
+      "priority": "P2"
+    }
+  ]
+}

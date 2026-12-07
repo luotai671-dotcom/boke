@@ -1,0 +1,204 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import servicesData from '../../data/services.json';
+import { buildBreadcrumbSchema } from '../../utils/seo';
+import { AFFILIATE_DISCLOSURE_SHORT, AFFILIATE_REL } from '../../utils/affiliate';
+
+const breadcrumb = buildBreadcrumbSchema([
+  { name: '首页', url: '/' },
+  { name: '消费决策工具', url: '/tools/' },
+]);
+
+const servicesPayload = servicesData.services.map((s) => ({
+  rank: s.rank,
+  slug: s.slug,
+  name: s.name,
+  isFeatured: s.isFeatured,
+  minMonthlyCny: s.minMonthlyCny,
+  lineType: s.lineType,
+  protocols: s.protocols,
+  couponCode: s.couponCode,
+  score: s.score,
+  bandwidthMbps: s.bandwidthMbps,
+  telecomMs: s.telecomMs,
+}));
+---
+<BaseLayout
+  title="智能机场选型器与单 GB 性价比精算工具"
+  description="根据预算、线路偏好与场景自动匹配 23 家专线服务商，并支持实时计算套餐真实每 GB 流量成本，避免高倍率虚标套餐。"
+  schemas={[breadcrumb]}
+>
+  <section class="container page-wrap">
+    <header class="page-head">
+      <span class="badge badge-accent">Decision Tools</span>
+      <h1>智能机场选型器 &amp; 套餐性价比精算工具</h1>
+      <p class="meta-text">基于机场博客 23 家服务商真实参数库，10 秒锁定适合你预算与线路需求的方案。{AFFILIATE_DISCLOSURE_SHORT}</p>
+    </header>
+
+    <div class="grid-2 tools-grid">
+      <section class="card" aria-label="智能选型器">
+        <h2>1. 按预算与线路智能选型</h2>
+        <div class="form-row">
+          <label for="budget-select">每月预算上限</label>
+          <select id="budget-select" class="input-ctrl">
+            <option value="999">不限预算（按综合评分推荐）</option>
+            <option value="10">10 元/月以内（高性价比入门）</option>
+            <option value="18">18 元/月以内（主流主力）</option>
+            <option value="25">25 元/月以内（专线增强）</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label for="line-select">线路架构偏好</label>
+          <select id="line-select" class="input-ctrl">
+            <option value="all">全部专线架构（IEPL / IPLC）</option>
+            <option value="IEPL">IEPL 专线（低延迟稳态）</option>
+            <option value="IPLC">IPLC 专线（独立过境）</option>
+          </select>
+        </div>
+
+        <div id="matcher-results" class="matcher-results"></div>
+      </section>
+
+      <section class="card" aria-label="单 GB 性价比精算器">
+        <h2>2. 套餐真实单价精算器</h2>
+        <p class="meta-text">很多低价套餐暗含 2x~5x 节点倍率，输入真实参数即可算出实际每 GB 成本。</p>
+
+        <div class="form-row">
+          <label for="calc-price">套餐月付价格（元）</label>
+          <input id="calc-price" type="number" min="1" value="8" class="input-ctrl mono" />
+        </div>
+        <div class="form-row">
+          <label for="calc-gb">标称月流量（GB）</label>
+          <input id="calc-gb" type="number" min="1" value="100" class="input-ctrl mono" />
+        </div>
+        <div class="form-row">
+          <label for="calc-mult">常用节点倍率（如 1、1.5、2）</label>
+          <input id="calc-mult" type="number" min="0.5" step="0.5" value="1" class="input-ctrl mono" />
+        </div>
+
+        <div id="calc-output" class="calc-result">
+          <div>实际可用流量：<strong id="res-gb" class="mono">100 GB</strong></div>
+          <div>折合每 GB 成本：<strong id="res-unit" class="mono">¥0.08 / GB</strong></div>
+          <div id="res-verdict" class="badge badge-good">性价比极高（优于行业均值 ¥0.20/GB）</div>
+        </div>
+      </section>
+    </div>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ servicesPayload, AFFILIATE_REL }}>
+  const budgetEl = document.getElementById('budget-select');
+  const lineEl = document.getElementById('line-select');
+  const resultsEl = document.getElementById('matcher-results');
+
+  function renderMatches() {
+    if (!budgetEl || !lineEl || !resultsEl) return;
+    const maxBudget = Number(budgetEl.value);
+    const linePref = lineEl.value;
+
+    const matched = servicesPayload
+      .filter((s) => s.minMonthlyCny <= maxBudget)
+      .filter((s) => linePref === 'all' || s.lineType.includes(linePref))
+      .slice(0, 4);
+
+    if (matched.length === 0) {
+      resultsEl.innerHTML = '<p class="meta-text">当前筛选条件下无匹配项，建议放宽预算限制。</p>';
+      return;
+    }
+
+    resultsEl.innerHTML = matched
+      .map(
+        (s) => `
+      <div class="match-item">
+        <div class="match-top">
+          <strong>#${s.rank} ${s.name} ${s.isFeatured ? '（主推）' : ''}</strong>
+          <span class="mono">${s.score.toFixed(1)} 分 · ¥${s.minMonthlyCny}/月起</span>
+        </div>
+        <div class="meta-text">${s.lineType} · ${s.protocols.join('/')} · 带宽 ${s.bandwidthMbps}Mbps</div>
+        <div class="match-actions">
+          ${s.couponCode ? `<span class="badge badge-neutral mono">优惠码: ${s.couponCode}</span>` : ''}
+          <a href="/go/${s.slug}/" target="_blank" rel="${AFFILIATE_REL}" class="btn btn-primary btn-sm">前往官网 &nearr;</a>
+        </div>
+      </div>`,
+      )
+      .join('');
+  }
+
+  budgetEl?.addEventListener('change', renderMatches);
+  lineEl?.addEventListener('change', renderMatches);
+  renderMatches();
+
+  const priceInput = document.getElementById('calc-price');
+  const gbInput = document.getElementById('calc-gb');
+  const multInput = document.getElementById('calc-mult');
+  const resGb = document.getElementById('res-gb');
+  const resUnit = document.getElementById('res-unit');
+  const resVerdict = document.getElementById('res-verdict');
+
+  function updateCalc() {
+    const price = Math.max(0.1, Number(priceInput?.value || 0));
+    const gb = Math.max(1, Number(gbInput?.value || 1));
+    const mult = Math.max(0.5, Number(multInput?.value || 1));
+    const realGb = gb / mult;
+    const unit = price / realGb;
+
+    if (resGb) resGb.textContent = `${realGb.toFixed(1)} GB`;
+    if (resUnit) resUnit.textContent = `¥${unit.toFixed(2)} / GB`;
+    if (resVerdict) {
+      if (unit <= 0.15) {
+        resVerdict.className = 'badge badge-good';
+        resVerdict.textContent = '性价比极高（优于行业均值 ¥0.20/GB）';
+      } else if (unit <= 0.3) {
+        resVerdict.className = 'badge badge-warn';
+        resVerdict.textContent = '处于主流专线合理区间（注意核实稳定性）';
+      } else {
+        resVerdict.className = 'badge badge-bad';
+        resVerdict.textContent = '单 GB 成本偏高（建议对比闪电鼠/大佬云）';
+      }
+    }
+  }
+
+  [priceInput, gbInput, multInput].forEach((el) => el?.addEventListener('input', updateCalc));
+  updateCalc();
+</script>
+
+<style>
+  .page-wrap { padding: 2.25rem 1.25rem 4rem; }
+  .page-head { margin-bottom: 1.75rem; }
+  .page-head h1 { margin: 0.55rem 0 0.45rem; }
+  .tools-grid h2 { margin-top: 0; font-size: 1.25rem; }
+  .form-row { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1rem; }
+  .form-row label { font-size: 0.88rem; font-weight: 600; color: var(--ink-secondary); }
+  .input-ctrl {
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-size: 0.94rem;
+  }
+  .matcher-results { display: flex; flex-direction: column; gap: 0.85rem; margin-top: 1.25rem; }
+  :global(.match-item) {
+    background: var(--bg-canvas-alt);
+    border: 1px solid var(--border-warm);
+    border-radius: var(--radius-md);
+    padding: 0.85rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  :global(.match-top) { display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+  :global(.match-actions) { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: 0.35rem; }
+  :global(.btn-sm) { padding: 0.38rem 0.8rem; font-size: 0.82rem; }
+  .calc-result {
+    background: var(--bg-canvas-alt);
+    border: 1px solid var(--border-warm);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    margin-top: 1.25rem;
+  }
+</style>

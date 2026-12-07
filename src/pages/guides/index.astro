@@ -1,0 +1,46 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { buildBreadcrumbSchema } from '../../utils/seo';
+
+const guides = await getCollection('guides');
+const breadcrumb = buildBreadcrumbSchema([
+  { name: '首页', url: '/' },
+  { name: '协议与教程', url: '/guides/' },
+]);
+---
+<BaseLayout
+  title="协议科普与客户端分流指南"
+  description="Clash Verge Rev、Sing-box、Shadowrocket 分流规则配置、DNS 泄漏检测与传输协议技术原理解析。"
+  schemas={[breadcrumb]}
+>
+  <section class="container page-wrap">
+    <header class="page-head">
+      <span class="badge badge-accent">Protocol &amp; Client Guides</span>
+      <h1>协议科普与客户端分流指南</h1>
+      <p class="meta-text">面向跨境办公与科研开发者的客户端最佳实践、DNS 防泄漏与协议特性解析。</p>
+    </header>
+
+    <div class="grid-2">
+      {guides.map((item) => (
+        <a href={`/guides/${item.slug}/`} class="card card-interactive guide-card">
+          <div class="top-meta">
+            <span class="badge badge-neutral">{item.data.category}</span>
+            <span class="meta-text mono">约 {item.data.estimatedMinutes} 分钟 · {item.data.difficulty}</span>
+          </div>
+          <h2>{item.data.title}</h2>
+          <p class="meta-text">{item.data.tldr}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-wrap { padding: 2.25rem 1.25rem; }
+  .page-head { margin-bottom: 1.75rem; }
+  .page-head h1 { margin: 0.55rem 0 0.45rem; }
+  .guide-card { text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 0.5rem; }
+  .top-meta { display: flex; justify-content: space-between; align-items: center; }
+  .guide-card h2 { border: none; padding: 0; margin: 0.25rem 0 0; font-size: 1.2rem; }
+</style>

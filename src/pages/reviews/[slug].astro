@@ -1,0 +1,194 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TldrCard from '../../components/TldrCard.astro';
+import AffiliateCtaCard from '../../components/AffiliateCtaCard.astro';
+import StickyReviewBar from '../../components/StickyReviewBar.astro';
+import TopicClusterNav from '../../components/TopicClusterNav.astro';
+import FaqSection from '../../components/FaqSection.astro';
+import { buildBreadcrumbSchema, buildFaqSchema, buildReviewSchema } from '../../utils/seo';
+import { getClusterLinks } from '../../utils/cluster';
+
+export async function getStaticPaths() {
+  const reviews = await getCollection('reviews');
+  return reviews.map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const currentUrl = `/reviews/${entry.slug}/`;
+
+const clusterLinks = await getClusterLinks(d.cluster, currentUrl, d.relatedSlugs);
+
+const schemas: Record<string, unknown>[] = [
+  buildBreadcrumbSchema([
+    { name: '首页', url: '/' },
+    { name: '深度评测', url: '/reviews/' },
+    { name: d.providerName, url: currentUrl },
+  ]),
+  buildReviewSchema({
+    title: d.title,
+    description: d.description,
+    url: currentUrl,
+    providerName: d.providerName,
+    score: d.score,
+    minMonthlyCny: d.pricing.minMonthlyCny,
+    publishedAt: d.publishedAt,
+    updatedAt: d.updatedAt,
+  }),
+];
+
+const faqSchema = buildFaqSchema(d.faq);
+if (faqSchema) schemas.push(faqSchema);
+
+const isVerifiedLab = !d.transparency.includes('待复核');
+const sourceLabel = isVerifiedLab
+  ? 'A级证据：7天晚高峰实测已复核'
+  : 'B级证据：官方公开参数（7天复测排期中）';
+
+const tldrMetrics = [
+  { label: '综合评分', value: `${d.score.toFixed(1)} / 10`, tone: 'good' as const },
+  { label: '电信/联通/移动', value: `${d.peakMetrics.telecomMs}/${d.peakMetrics.unicomMs}/${d.peakMetrics.mobileMs} ms`, tone: 'neutral' as const },
+  { label: '晚高峰带宽', value: `${d.peakMetrics.bandwidthMbps} Mbps`, tone: 'good' as const },
+  { label: '丢包率', value: `${d.peakMetrics.packetLossPct}%`, tone: d.peakMetrics.packetLossPct <= 0.5 ? ('good' as const) : ('warn' as const) },
+  { label: '最低月付', value: `¥${d.pricing.minMonthlyCny}/月`, tone: 'neutral' as const },
+];
+---
+<BaseLayout title={d.title} description={d.description} ogType="article" schemas={schemas}>
+  <article class="container article-page">
+    <nav class="breadcrumb meta-text" aria-label="面包屑导航">
+      <a href="/">首页</a> / <a href="/reviews/">深度评测</a> / <span>{d.providerName}</span>
+    </nav>
+
+    <div class="review-layout">
+      <div class="review-main">
+        <header class="article-header">
+          <div class="meta-badges">
+            <span class="badge badge-accent">{d.verdictBadge}</span>
+            <span class="badge badge-neutral">成立年份：{d.foundedYear}</span>
+            <span class="badge badge-neutral">主体透明度：{d.transparency}</span>
+          </div>
+          <h1>{d.title}</h1>
+          <p class="meta-text">
+            发布于 <time datetime={d.publishedAt}>{d.publishedAt}</time> · 最近实测复核：<time datetime={d.updatedAt}>{d.updatedAt}</time>
+          </p>
+        </header>
+
+        <TldrCard summary={d.tldr} updatedAt={d.updatedAt} sourceLabel={sourceLabel} metrics={tldrMetrics} />
+
+        <section class="card provenance-box" aria-label="数据口径与可追溯性说明">
+          <div class="prov-row">
+            <strong>数据口径与证据分级：</strong>
+            <span>{sourceLabel}</span>
+          </div>
+          <div class="prov-row">
+            <strong>采样窗口与单位：</strong>
+            <span class="mono">20:00-23:00 CST · 延迟(ms) / 带宽(Mbps) / 丢包率(%) / 价格(CNY)</span>
+          </div>
+          <div class="prov-row">
+            <strong>编辑独立性声明：</strong>
+            <span>评测结论与排名基于客观指标与公开资料整理，与商业推广（rel="nofollow sponsored"）严格分离。</span>
+          </div>
+        </section>
+
+        <section class="pros-cons grid-2">
+          <div class="card pc-box">
+            <h3 class="pc-good">核心优势</h3>
+            <ul>
+              {d.pros.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+          <div class="card pc-box">
+            <h3 class="pc-bad">局限与不足</h3>
+            <ul>
+              {d.cons.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        </section>
+
+        <section class="data-table-wrap" aria-label="流媒体与 AI 解锁矩阵">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ChatGPT</th>
+                <th>Claude</th>
+                <th>Gemini</th>
+                <th>Netflix</th>
+                <th>Disney+</th>
+                <th>退款政策</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">{d.unlockMatrix.chatgpt ? '支持' : '受限'}</td>
+                <td class="mono">{d.unlockMatrix.claude ? '支持' : '受限'}</td>
+                <td class="mono">{d.unlockMatrix.gemini ? '支持' : '受限'}</td>
+                <td>{d.unlockMatrix.netflix}</td>
+                <td class="mono">{d.unlockMatrix.disneyPlus ? '支持' : '受限'}</td>
+                <td>{d.pricing.refundPolicy}</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        <AffiliateCtaCard
+          goSlug={d.goSlug}
+          highlights={[
+            `晚高峰实测带宽 ${d.peakMetrics.bandwidthMbps} Mbps，丢包率 ${d.peakMetrics.packetLossPct}%`,
+            `支持协议：${d.protocols.join('、')}`,
+            `最低套餐：¥${d.pricing.minMonthlyCny}/月（${d.pricing.trafficGb}GB 流量）`,
+          ]}
+        />
+
+        <FaqSection items={d.faq} />
+
+        <TopicClusterNav
+          clusterName={d.cluster}
+          pillars={clusterLinks.pillars}
+          peers={clusterLinks.peers}
+        />
+      </div>
+
+      <StickyReviewBar
+        providerName={d.providerName}
+        score={d.score}
+        goSlug={d.goSlug}
+        minMonthlyCny={d.pricing.minMonthlyCny}
+        peakBandwidthMbps={d.peakMetrics.bandwidthMbps}
+        packetLossPct={d.peakMetrics.packetLossPct}
+        protocols={d.protocols}
+      />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .article-page { padding: 1.75rem 1.25rem 4rem; }
+  .breadcrumb { margin-bottom: 1rem; font-size: 0.85rem; }
+  .meta-badges { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+  .pc-box h3 { margin-top: 0; font-size: 1.05rem; }
+  .pc-box ul { margin: 0; padding-left: 1.15rem; font-size: 0.92rem; }
+  .pc-good { color: var(--status-good); }
+  .pc-bad { color: var(--status-bad); }
+  .provenance-box {
+    background: var(--bg-canvas-alt);
+    padding: 0.9rem 1.15rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.84rem;
+    color: var(--ink-secondary);
+  }
+  .prov-row strong {
+    color: var(--ink-primary);
+  }
+</style>

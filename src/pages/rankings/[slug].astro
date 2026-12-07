@@ -1,0 +1,157 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TldrCard from '../../components/TldrCard.astro';
+import AffiliateCtaCard from '../../components/AffiliateCtaCard.astro';
+import TopicClusterNav from '../../components/TopicClusterNav.astro';
+import FaqSection from '../../components/FaqSection.astro';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../../utils/seo';
+import { getClusterLinks } from '../../utils/cluster';
+import { AFFILIATE_REL, getGoHref } from '../../utils/affiliate';
+
+export async function getStaticPaths() {
+  const rankings = await getCollection('rankings');
+  return rankings.map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const currentUrl = `/rankings/${entry.slug}/`;
+
+const allReviews = await getCollection('reviews');
+const featuredReviews = allReviews.filter((r) => d.featuredReviewSlugs.includes(r.slug));
+const clusterLinks = await getClusterLinks(d.cluster, currentUrl, d.relatedSlugs);
+
+const schemas: Record<string, unknown>[] = [
+  buildBreadcrumbSchema([
+    { name: '首页', url: '/' },
+    { name: '场景榜单', url: '/rankings/' },
+    { name: d.title, url: currentUrl },
+  ]),
+];
+const faqSchema = buildFaqSchema(d.faq);
+if (faqSchema) schemas.push(faqSchema);
+---
+<BaseLayout title={d.title} description={d.description} ogType="article" schemas={schemas}>
+  <article class="container article-wrap">
+    <nav class="breadcrumb meta-text" aria-label="面包屑导航">
+      <a href="/">首页</a> / <a href="/rankings/">场景榜单</a> / <span>{d.scenario}</span>
+    </nav>
+
+    <header class="article-header">
+      <span class="badge badge-accent">{d.scenario}</span>
+      <h1>{d.title}</h1>
+      <p class="meta-text">最近更新：{d.updatedAt}</p>
+    </header>
+
+    <TldrCard summary={d.tldr} updatedAt={d.updatedAt} />
+
+    {featuredReviews.length > 0 && (
+      <section aria-label="上榜机场横向对比表">
+        <div class="filter-bar" id="ranking-filters">
+          <span class="meta-text">按受众快速高亮：</span>
+          <button type="button" class="filter-chip active" data-filter="all">全部推荐</button>
+          <button type="button" class="filter-chip" data-filter="AI开发科研">AI 开发科研</button>
+          <button type="button" class="filter-chip" data-filter="跨境电商">跨境电商</button>
+          <button type="button" class="filter-chip" data-filter="4K流媒体">4K 流媒体</button>
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>服务商</th>
+                <th>评分</th>
+                <th>晚高峰带宽</th>
+                <th>丢包率</th>
+                <th>最低月付</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              {featuredReviews.map((rev) => (
+                <tr data-audiences={rev.data.audiences.join(',')}>
+                  <td>
+                    <a href={`/reviews/${rev.slug}/`}><strong>{rev.data.providerName}</strong></a>
+                  </td>
+                  <td class="mono">{rev.data.score.toFixed(1)}</td>
+                  <td class="mono">{rev.data.peakMetrics.bandwidthMbps} Mbps</td>
+                  <td class="mono">{rev.data.peakMetrics.packetLossPct}%</td>
+                  <td class="mono">&yen;{rev.data.pricing.minMonthlyCny}/月</td>
+                  <td>
+                    <a href={getGoHref(rev.data.goSlug)} target="_blank" rel={AFFILIATE_REL}>
+                      官网 &nearr;
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )}
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <AffiliateCtaCard
+      goSlug="tier1-ai-rotator"
+      headline="不确定选哪家？使用实验室梯队智能分流通道"
+      highlights={[
+        '自动在当前周期晚高峰达标的第一梯队服务商间按权重分配',
+        '保留实验室专属折扣码 MLAB2026',
+      ]}
+      ctaText="获取当前推荐通道"
+    />
+
+    <FaqSection items={d.faq} />
+
+    <TopicClusterNav
+      clusterName={d.cluster}
+      pillars={clusterLinks.pillars}
+      peers={clusterLinks.peers}
+    />
+  </article>
+</BaseLayout>
+
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('#ranking-filters .filter-chip');
+  const rows = document.querySelectorAll<HTMLTableRowElement>('tbody tr[data-audiences]');
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      chips.forEach((c) => c.classList.remove('active'));
+      chip.classList.add('active');
+      const filter = chip.dataset.filter || 'all';
+      rows.forEach((row) => {
+        const audiences = row.dataset.audiences || '';
+        row.style.display = filter === 'all' || audiences.includes(filter) ? '' : 'none';
+      });
+    });
+  });
+</script>
+
+<style>
+  .article-wrap { max-width: 880px; padding: 1.75rem 1.25rem 4rem; }
+  .breadcrumb { margin-bottom: 1rem; font-size: 0.85rem; }
+  .filter-bar { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+  .filter-chip {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.82rem;
+    cursor: pointer;
+    color: var(--ink-secondary);
+  }
+  .filter-chip.active {
+    background: var(--accent-soft);
+    border-color: var(--accent-primary);
+    color: var(--accent-deep);
+    font-weight: 600;
+  }
+</style>

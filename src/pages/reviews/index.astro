@@ -1,0 +1,61 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { buildBreadcrumbSchema } from '../../utils/seo';
+import { AFFILIATE_DISCLOSURE_SHORT, AFFILIATE_REL, getGoHref } from '../../utils/affiliate';
+
+const reviews = (await getCollection('reviews')).sort((a, b) => b.data.score - a.data.score);
+const breadcrumb = buildBreadcrumbSchema([
+  { name: '首页', url: '/' },
+  { name: '深度评测', url: '/reviews/' },
+]);
+---
+<BaseLayout
+  title="机场深度评测库"
+  description="基于晚高峰三网延迟、丢包率、AI 解锁与流媒体实测的独立机场评测报告合集。"
+  schemas={[breadcrumb]}
+>
+  <section class="container page-wrap">
+    <header class="page-head">
+      <span class="badge badge-accent">Review Archive</span>
+      <h1>机场深度评测库</h1>
+      <p class="meta-text">每份报告均包含可复现的晚高峰（20:00-23:00）三网实测指标、优缺点客观对比与套餐性价比精算。{AFFILIATE_DISCLOSURE_SHORT} 编辑评价独立于商业推广。</p>
+    </header>
+
+    <div class="grid-2">
+      {reviews.map((item) => (
+        <article class="card card-interactive review-item">
+          <div class="top-row">
+            <span class="badge badge-accent">{item.data.verdictBadge}</span>
+            <span class="mono score">{item.data.score.toFixed(1)} / 10</span>
+          </div>
+          <h2><a href={`/reviews/${item.slug}/`}>{item.data.title}</a></h2>
+          <p class="meta-text">{item.data.tldr}</p>
+          <div class="tags-row">
+            {item.data.audiences.map((aud) => (
+              <span class="badge badge-neutral">{aud}</span>
+            ))}
+          </div>
+          <div class="actions">
+            <a href={`/reviews/${item.slug}/`} class="btn btn-secondary">查看完整报告</a>
+            <a href={getGoHref(item.data.goSlug)} target="_blank" rel={AFFILIATE_REL} class="btn btn-primary">
+              访问服务商 &nearr;
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-wrap { padding: 2.25rem 1.25rem; }
+  .page-head { margin-bottom: 1.75rem; }
+  .page-head h1 { margin: 0.55rem 0 0.45rem; }
+  .review-item .top-row { display: flex; justify-content: space-between; align-items: center; }
+  .score { font-weight: 700; color: var(--accent-deep); }
+  .review-item h2 { border: none; padding: 0; margin: 0.65rem 0 0.5rem; font-size: 1.25rem; }
+  .review-item h2 a { color: var(--ink-primary); text-decoration: none; }
+  .tags-row { display: flex; gap: 0.45rem; flex-wrap: wrap; margin: 0.75rem 0 1rem; }
+  .actions { display: flex; gap: 0.65rem; flex-wrap: wrap; }
+</style>

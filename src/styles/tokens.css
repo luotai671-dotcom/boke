@@ -1,0 +1,44 @@
+:root {
+  /* 暖色系画布与表面 */
+  --bg-canvas: #FAF8F5;
+  --bg-canvas-alt: #F7F4EF;
+  --bg-surface: #FFFFFF;
+  --bg-surface-muted: #F3EFE8;
+  --border-warm: #E8E2D9;
+  --border-strong: #D6CEC2;
+
+  /* 文本墨色 */
+  --ink-primary: #2C2825;
+  --ink-secondary: #6E665F;
+  --ink-muted: #8E857D;
+
+  /* 品牌强调色（赤陶橙 / 琥珀金） */
+  --accent-primary: #D96B27;
+  --accent-deep: #C85A17;
+  --accent-hover: #B54D0E;
+  --accent-soft: #FDF1E8;
+
+  /* 测速与状态语义色 */
+  --status-good: #2E7D5B;
+  --status-good-bg: #EAF4EF;
+  --status-warn: #D99B26;
+  --status-warn-bg: #FDF5E4;
+  --status-bad: #C94A4A;
+  --status-bad-bg: #FCECEC;
+
+  /* 弥散阴影 */
+  --shadow-card: 0 2px 12px rgba(44, 40, 37, 0.04), 0 1px 3px rgba(44, 40, 37, 0.03);
+  --shadow-hover: 0 8px 24px rgba(44, 40, 37, 0.08), 0 2px 6px rgba(44, 40, 37, 0.04);
+
+  /* 字体栈（国内外零阻塞系统字体优先） */
+  --font-serif: "Georgia", "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+
+  /* 布局尺度 */
+  --container-max: 1140px;
+  --article-max: 760px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}

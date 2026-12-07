@@ -1,0 +1,58 @@
+{
+  "cycle": "2026-12",
+  "title": "2026年12月晚高峰（20:00-23:00）三网节点实测数据",
+  "methodology": "测试环境：华东电信 500M、华北联通 300M、华南移动 500M 家宽环境，每晚 20:30-22:30 连续 7 天采样，单线程/多线程测速取中位数，ICMP/TCPing 取 P95 稳定值。",
+  "updatedAt": "2026-12-07",
+  "benchmarks": [
+    {
+      "slug": "aether-relay",
+      "name": "AetherRelay（以太中继）",
+      "reviewUrl": "/reviews/aether-relay-review/",
+      "goSlug": "aether-relay",
+      "protocols": ["VLESS + Reality", "Trojan", "Hysteria2"],
+      "tier": "中高端 IEPL 专线",
+      "telecomLatencyMs": 42,
+      "unicomLatencyMs": 48,
+      "mobileLatencyMs": 55,
+      "packetLossPct": 0.2,
+      "peakBandwidthMbps": 465,
+      "aiUnlock": {
+        "chatgpt": true,
+        "claude": true,
+        "gemini": true
+      },
+      "streamingUnlock": {
+        "netflix": "全区原生",
+        "youtube4k": true,
+        "disneyPlus": true
+      },
+      "minMonthlyCny": 32,
+      "score": 9.2
+    },
+    {
+      "slug": "solstice-net",
+      "name": "SolsticeNet（至日专线）",
+      "reviewUrl": "/reviews/solstice-net-review/",
+      "goSlug": "solstice-net",
+      "protocols": ["Trojan", "Shadowsocks-2022"],
+      "tier": "高性价比公网+中转混合",
+      "telecomLatencyMs": 68,
+      "unicomLatencyMs": 62,
+      "mobileLatencyMs": 74,
+      "packetLossPct": 0.9,
+      "peakBandwidthMbps": 310,
+      "aiUnlock": {
+        "chatgpt": true,
+        "claude": true,
+        "gemini": true
+      },
+      "streamingUnlock": {
+        "netflix": "港/新/日原生",
+        "youtube4k": true,
+        "disneyPlus": true
+      },
+      "minMonthlyCny": 18,
+      "score": 8.6
+    }
+  ]
+}

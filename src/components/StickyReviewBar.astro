@@ -1,0 +1,191 @@
+---
+import {
+  AFFILIATE_DISCLOSURE_SHORT,
+  AFFILIATE_REL,
+  getAffiliateRoute,
+  getGoHref,
+} from '../utils/affiliate';
+
+interface Props {
+  providerName: string;
+  score: number;
+  goSlug: string;
+  minMonthlyCny: number;
+  peakBandwidthMbps: number;
+  packetLossPct: number;
+  protocols: string[];
+}
+
+const {
+  providerName,
+  score,
+  goSlug,
+  minMonthlyCny,
+  peakBandwidthMbps,
+  packetLossPct,
+  protocols,
+} = Astro.props;
+
+const route = getAffiliateRoute(goSlug);
+const goHref = getGoHref(goSlug);
+---
+<aside class="sticky-sidebar" aria-label="核心参数速览">
+  <div class="card sidebar-card">
+    <div class="score-row">
+      <div>
+        <span class="meta-text">综合实测评分</span>
+        <div class="provider-name">{providerName}</div>
+      </div>
+      <div class="score-pill mono">{score.toFixed(1)}<small>/10</small></div>
+    </div>
+
+    <dl class="spec-list">
+      <div>
+        <dt>最低月付</dt>
+        <dd class="mono">&yen;{minMonthlyCny}/月</dd>
+      </div>
+      <div>
+        <dt>晚高峰带宽</dt>
+        <dd class="mono good">{peakBandwidthMbps} Mbps</dd>
+      </div>
+      <div>
+        <dt>晚高峰丢包</dt>
+        <dd class:list={['mono', packetLossPct <= 0.5 ? 'good' : 'warn']}>{packetLossPct}%</dd>
+      </div>
+      <div>
+        <dt>支持协议</dt>
+        <dd>{protocols.join(' / ')}</dd>
+      </div>
+    </dl>
+
+    {route?.couponCode && (
+      <div class="sidebar-coupon">
+        <span class="meta-text">专属优惠码：</span>
+        <code class="mono">{route.couponCode}</code>
+      </div>
+    )}
+
+    <a href={goHref} target="_blank" rel={AFFILIATE_REL} class="btn btn-primary sidebar-cta">
+      前往服务商站点 &nearr;
+    </a>
+    <p class="sidebar-disclosure">{AFFILIATE_DISCLOSURE_SHORT} 本站非品牌官方。</p>
+  </div>
+</aside>
+
+<div class="mobile-bottom-bar" aria-label="快速直达">
+  <div class="mobile-bar-info">
+    <strong>{providerName}</strong>
+    <span class="mono meta-text">{score.toFixed(1)}分 · &yen;{minMonthlyCny}/月起 · 含推广链接</span>
+  </div>
+  <a href={goHref} target="_blank" rel={AFFILIATE_REL} class="btn btn-primary mobile-cta">
+    访问服务商 &nearr;
+  </a>
+</div>
+
+<style>
+  .sticky-sidebar {
+    position: sticky;
+    top: 86px;
+  }
+  .score-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-warm);
+  }
+  .provider-name {
+    font-family: var(--font-serif);
+    font-size: 1.12rem;
+    font-weight: 700;
+  }
+  .score-pill {
+    background: var(--accent-soft);
+    color: var(--accent-deep);
+    padding: 0.35rem 0.7rem;
+    border-radius: var(--radius-sm);
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+  .score-pill small {
+    font-size: 0.75rem;
+    opacity: 0.8;
+  }
+  .spec-list {
+    margin: 1rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    font-size: 0.88rem;
+  }
+  .spec-list > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .spec-list dt {
+    color: var(--ink-secondary);
+  }
+  .spec-list dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+  }
+  .good { color: var(--status-good); }
+  .warn { color: #9A6B10; }
+  .sidebar-coupon {
+    background: var(--bg-canvas-alt);
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius-sm);
+    margin-bottom: 0.85rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.84rem;
+  }
+  .sidebar-cta {
+    width: 100%;
+  }
+  .sidebar-disclosure {
+    margin: 0.55rem 0 0;
+    font-size: 0.74rem;
+    line-height: 1.45;
+    color: var(--ink-muted);
+  }
+  .mobile-bottom-bar {
+    display: none;
+  }
+  @media (max-width: 960px) {
+    .sticky-sidebar {
+      position: static;
+    }
+    .mobile-bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border-strong);
+      padding: 0.65rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      box-shadow: 0 -4px 16px rgba(44, 40, 37, 0.08);
+    }
+    .mobile-bar-info {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+      font-size: 0.88rem;
+    }
+    .mobile-cta {
+      padding: 0.5rem 1rem;
+      font-size: 0.86rem;
+      white-space: nowrap;
+    }
+  }
+</style>

@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import servicesData from '../../data/services.json';
+import { buildBreadcrumbSchema } from '../../utils/seo';
+import { AFFILIATE_DISCLOSURE_SHORT, AFFILIATE_REL, getGoHref } from '../../utils/affiliate';
+
+const breadcrumb = buildBreadcrumbSchema([
+  { name: '首页', url: '/' },
+  { name: '套餐价格数据库', url: '/pricing/' },
+]);
+
+const tier8 = servicesData.services.filter((s) => s.minMonthlyCny <= 10);
+const tier15 = servicesData.services.filter((s) => s.minMonthlyCny > 10 && s.minMonthlyCny <= 18);
+const tier20Plus = servicesData.services.filter((s) => s.minMonthlyCny > 18);
+
+const groups = [
+  { title: '¥8 - ¥10/月 入门高性价比梯队', badge: '预算首选', items: tier8 },
+  { title: '¥15 - ¥18/月 主力专线梯队', badge: '均衡主力', items: tier15 },
+  { title: '¥20 - ¥30/月 进阶专线梯队', badge: '大流量/IPLC', items: tier20Plus },
+];
+---
+<BaseLayout
+  title="2026 机场套餐价格数据库与历史价格追踪"
+  description="按 ¥8/月入门、¥15-18/月主力与 ¥20-30/月进阶梯队分类对比全部 23 家专线服务商的起步价、优惠码与线路配置。"
+  schemas={[breadcrumb]}
+>
+  <section class="container page-wrap">
+    <header class="page-head">
+      <span class="badge badge-accent">Pricing Database · {servicesData.updatedAt}</span>
+      <h1>2026 机场套餐价格数据库与阶梯对比</h1>
+      <p class="meta-text">
+        收录全部 23 家在榜专线服务商的实时月付起步价、专属优惠码及线路架构。建议结合 <a href="/tools/">单 GB 性价比精算器</a> 核实套餐实际流量成本。{AFFILIATE_DISCLOSURE_SHORT}
+      </p>
+    </header>
+
+    {groups.map((grp) => (
+      <section class="tier-section">
+        <div class="tier-head">
+          <h2>{grp.title}</h2>
+          <span class="badge badge-good">{grp.badge}（共 {grp.items.length} 家）</span>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>榜单排名</th>
+                <th>服务商</th>
+                <th>月付起步</th>
+                <th>线路架构</th>
+                <th>协议</th>
+                <th>优惠码</th>
+                <th>直达</th>
+              </tr>
+            </thead>
+            <tbody>
+              {grp.items.map((svc) => (
+                <tr class:list={[{ 'featured-row': svc.isFeatured }]}>
+                  <td class="mono"><strong>#{svc.rank}</strong></td>
+                  <td>
+                    {svc.reviewSlug ? (
+                      <a href={`/reviews/${svc.reviewSlug}/`}><strong>{svc.name}</strong></a>
+                    ) : (
+                      <strong>{svc.name}</strong>
+                    )}
+                    {svc.isFeatured && <span class="badge badge-accent row-badge">主推</span>}
+                  </td>
+                  <td class="mono good">&yen;{svc.minMonthlyCny}/月起</td>
+                  <td>{svc.lineType}</td>
+                  <td class="mono">{svc.protocols.join('/')}</td>
+                  <td class="mono">{svc.couponCode || '-'}</td>
+                  <td>
+                    <a href={getGoHref(svc.slug)} target="_blank" rel={AFFILIATE_REL}>官网 &nearr;</a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))}
+  </section>
+</BaseLayout>
+
+<style>
+  .page-wrap { padding: 2.25rem 1.25rem 4rem; }
+  .page-head { margin-bottom: 1.75rem; }
+  .page-head h1 { margin: 0.55rem 0 0.45rem; }
+  .tier-section { margin-bottom: 2.25rem; }
+  .tier-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .tier-head h2 { margin: 0; border: none; padding: 0; font-size: 1.3rem; }
+  .featured-row { background: #FDF8F2; }
+  .row-badge { margin-left: 0.35rem; }
+  .good { color: var(--status-good); font-weight: 700; }
+</style>

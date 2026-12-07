@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  AFFILIATE_REL,
+  getAffiliateRoute,
+  getAllAffiliateRoutes,
+  pickWeightedTarget,
+} from '../../utils/affiliate';
+
+export function getStaticPaths() {
+  const routes = Object.keys(getAllAffiliateRoutes());
+  return routes.map((slug) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params;
+const route = slug ? getAffiliateRoute(slug) : undefined;
+const fallbackTarget = route ? pickWeightedTarget(route) : '/rankings/';
+---
+<BaseLayout title="正在前往测速官网" noindex={true}>
+  <section class="container go-wrap">
+    <div class="card go-card">
+      <span class="badge badge-accent">第三方推广中转提示（非品牌官方）</span>
+      <h1>即将前往第三方站点：{route?.providerName ?? '目标服务商'}</h1>
+      <p class="meta-text">
+        含推广链接，通过链接注册可能为本站带来佣金。本站仅提供独立评测参考，不作退款、隐私、安全及服务质量承诺。{route?.couponCode ? `参考优惠码：${route.couponCode}。` : ''}
+      </p>
+      <a id="manual-go" href={fallbackTarget} rel={AFFILIATE_REL} class="btn btn-primary">
+        若未自动跳转，请点击此处继续前往 &nearr;
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ route }}>
+  if (route && route.active) {
+    const targets = route.targets || [];
+    const total = targets.reduce((s, t) => s + Math.max(0, t.weight), 0);
+    let url = route.fallbackUrl;
+    if (total > 0) {
+      let rand = Math.random() * total;
+      for (const t of targets) {
+        rand -= Math.max(0, t.weight);
+        if (rand <= 0) {
+          url = t.url;
+          break;
+        }
+      }
+    }
+    const link = document.getElementById('manual-go');
+    if (link) link.setAttribute('href', url);
+    setTimeout(() => {
+      window.location.replace(url);
+    }, 350);
+  }
+</script>
+
+<style>
+  .go-wrap {
+    padding: 4rem 1.25rem;
+    max-width: 620px;
+  }
+  .go-card {
+    text-align: center;
+    padding: 2.25rem 1.5rem;
+  }
+  .go-card h1 {
+    margin: 0.9rem 0 0.75rem;
+    font-size: 1.65rem;
+  }
+  .go-card p {
+    margin-bottom: 1.5rem;
+  }
+</style>

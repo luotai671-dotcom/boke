@@ -1,0 +1,78 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../config/site';
+import { buildOrganizationSchema, buildWebSiteSchema } from '../utils/seo';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  canonicalPath?: string;
+  noindex?: boolean;
+  schemas?: Record<string, unknown>[];
+  ogType?: 'website' | 'article';
+}
+
+const {
+  title,
+  description = SITE.description,
+  canonicalPath = Astro.url.pathname,
+  noindex = false,
+  schemas = [],
+  ogType = 'website',
+} = Astro.props;
+
+const fullTitle = title === SITE.name ? `${SITE.name} · ${SITE.cnName}` : `${title} | ${SITE.name}`;
+const canonicalUrl = new URL(canonicalPath, SITE.url).toString();
+const allSchemas = [buildOrganizationSchema(), buildWebSiteSchema(), ...schemas];
+---
+<!doctype html>
+<html lang={SITE.locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+
+    {noindex && <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />}
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={`${SITE.name} (${SITE.cnName})`} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content="zh_CN" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+
+    {allSchemas.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+  </head>
+  <body>
+    <Header />
+    <main>
+      <slot />
+    </main>
+    <Footer />
+    <script is:inline>
+      if (window.location.protocol === 'file:') {
+        var p = window.location.pathname.replace(/\\/g, '/');
+        var distIdx = p.lastIndexOf('/dist/');
+        var distBase = distIdx !== -1 ? p.slice(0, distIdx + 6) : p.replace(/\/[^/]*$/, '/dist/');
+        document.querySelectorAll('a[href^="/"]').forEach(function (a) {
+          var href = a.getAttribute('href');
+          if (!href || href.startsWith('//')) return;
+          var target = href === '/' ? distBase + 'index.html' : distBase + href.replace(/^\//, '') + (href.endsWith('/') ? 'index.html' : '');
+          a.setAttribute('href', 'file://' + target);
+        });
+      }
+    </script>
+  </body>
+</html>

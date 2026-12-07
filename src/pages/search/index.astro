@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { buildBreadcrumbSchema } from '../../utils/seo';
+
+const breadcrumb = buildBreadcrumbSchema([
+  { name: '首页', url: '/' },
+  { name: '全站搜索', url: '/search/' },
+]);
+---
+<BaseLayout
+  title="全站静态全文检索（Pagefind）"
+  description="搜索机场博客全部 23 家专线服务商、评测报告、优惠码、IEPL/VLESS 协议百科与客户端配置指南。"
+  schemas={[breadcrumb]}
+>
+  <section class="container page-wrap">
+    <header class="page-head">
+      <span class="badge badge-accent">Pagefind Static Search</span>
+      <h1>全站静态全文检索</h1>
+      <p class="meta-text">支持搜索服务商名称（如“闪电鼠”）、协议（“VLESS”、“IEPL”）、优惠码或客户端配置关键词。</p>
+    </header>
+
+    <div class="card search-box">
+      <div id="pagefind-search"></div>
+      <p id="file-search-note" class="meta-text" style="display:none; margin-top: 0.75rem;">
+        提示：Pagefind 离线分片索引需要在 HTTP 服务下加载（请使用 <code>npm run preview</code> 或部署至 Cloudflare Pages / Apache 后使用）。
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+<script is:inline>
+  window.addEventListener('DOMContentLoaded', function () {
+    if (window.location.protocol === 'file:') {
+      var note = document.getElementById('file-search-note');
+      if (note) note.style.display = 'block';
+      return;
+    }
+    var script = document.createElement('script');
+    script.src = '/pagefind/pagefind-ui.js';
+    script.onload = function () {
+      // @ts-ignore
+      new window.PagefindUI({
+        element: '#pagefind-search',
+        showSubResults: true,
+        translations: {
+          placeholder: '输入机场名称、协议或关键词...',
+          zero_results: '未找到与 “[SEARCH_TERM]” 相关的实测或教程',
+        },
+      });
+    };
+    document.body.appendChild(script);
+  });
+</script>
+
+<style>
+  .page-wrap { max-width: 860px; padding: 2.25rem 1.25rem 4rem; }
+  .page-head { margin-bottom: 1.5rem; }
+  .page-head h1 { margin: 0.55rem 0 0.45rem; }
+  .search-box {
+    --pagefind-ui-primary: #D96B27;
+    --pagefind-ui-text: #2C2825;
+    --pagefind-ui-background: #FFFFFF;
+    --pagefind-ui-border: #E8E2D9;
+    --pagefind-ui-font: var(--font-sans);
+  }
+</style>

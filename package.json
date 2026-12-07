@@ -1,0 +1,25 @@
+{
+  "name": "meridian-lab",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "npm run validate && node scripts/generate-htaccess.mjs && node scripts/generate-redirects.mjs && node scripts/generate-go-html.mjs && astro build && node scripts/flatten-sitemap.mjs && npx pagefind --site dist && node scripts/sync-root-files.mjs",
+    "preview": "astro preview",
+    "check": "astro check",
+    "validate": "node scripts/validate-data.mjs",
+    "seo:audit": "node scripts/keyword-gap-audit.mjs",
+    "indexnow": "node scripts/submit-indexnow.mjs",
+    "build:indexnow": "npm run build && npm run indexnow"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.3.0",
+    "astro": "^5.7.10"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "pagefind": "^1.6.0",
+    "typescript": "^5.8.3"
+  }
+}

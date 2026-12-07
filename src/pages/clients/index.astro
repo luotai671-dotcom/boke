@@ -1,0 +1,113 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import clientsData from '../../data/clients.json';
+import { buildBreadcrumbSchema } from '../../utils/seo';
+
+const breadcrumb = buildBreadcrumbSchema([
+  { name: '首页', url: '/' },
+  { name: '客户端数据库', url: '/clients/' },
+]);
+---
+<BaseLayout
+  title="2026 代理客户端数据库与协议兼容性查询"
+  description="收录 Clash Verge Rev、Mihomo、FlClash、v2rayN、v2rayNG、Shadowrocket、Stash、sing-box、Hiddify、Karing 与 OpenClash 协议兼容性与系统推荐。"
+  schemas={[breadcrumb]}
+>
+  <section class="container page-wrap">
+    <header class="page-head">
+      <span class="badge badge-accent">Client Database · {clientsData.updatedAt}</span>
+      <h1>主流代理客户端数据库与 VLESS 兼容性查询</h1>
+      <p class="meta-text">
+        机场博客收录的 23 家专线服务商均已标配 <strong>VLESS</strong> 协议。请根据你的操作系统筛选对应客户端（优先选择原生支持 Mihomo 或 sing-box 内核的开源客户端）。
+      </p>
+    </header>
+
+    <div class="filter-bar" id="os-filters">
+      <span class="meta-text">按系统筛选：</span>
+      <button type="button" class="filter-chip active" data-os="all">全部平台</button>
+      <button type="button" class="filter-chip" data-os="Windows">Windows</button>
+      <button type="button" class="filter-chip" data-os="macOS">macOS</button>
+      <button type="button" class="filter-chip" data-os="iOS">iOS</button>
+      <button type="button" class="filter-chip" data-os="Android">Android</button>
+      <button type="button" class="filter-chip" data-os="软路由">软路由 (OpenWrt)</button>
+    </div>
+
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>客户端名称</th>
+            <th>底层内核</th>
+            <th>支持平台</th>
+            <th>支持协议</th>
+            <th>授权方式</th>
+            <th>适用场景与教程</th>
+          </tr>
+        </thead>
+        <tbody>
+          {clientsData.clients.map((c) => (
+            <tr data-platforms={c.platforms.join(',')}>
+              <td><strong>{c.name}</strong></td>
+              <td class="mono">{c.kernel}</td>
+              <td>{c.platforms.join(' / ')}</td>
+              <td>
+                <div class="proto-list">
+                  {c.protocols.map((p) => (
+                    <span class="badge badge-neutral mono">{p}</span>
+                  ))}
+                </div>
+              </td>
+              <td>{c.price}</td>
+              <td>
+                <a href={c.guideUrl}>{c.recommendedFor} &rarr;</a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('#os-filters .filter-chip');
+  const rows = document.querySelectorAll<HTMLTableRowElement>('tbody tr[data-platforms]');
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      chips.forEach((c) => c.classList.remove('active'));
+      chip.classList.add('active');
+      const os = chip.dataset.os || 'all';
+      rows.forEach((row) => {
+        const platforms = row.dataset.platforms || '';
+        row.style.display = os === 'all' || platforms.includes(os) ? '' : 'none';
+      });
+    });
+  });
+</script>
+
+<style>
+  .page-wrap { padding: 2.25rem 1.25rem 4rem; }
+  .page-head { margin-bottom: 1.5rem; }
+  .page-head h1 { margin: 0.55rem 0 0.45rem; }
+  .filter-bar { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .filter-chip {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.82rem;
+    cursor: pointer;
+    color: var(--ink-secondary);
+  }
+  .filter-chip.active {
+    background: var(--accent-soft);
+    border-color: var(--accent-primary);
+    color: var(--accent-deep);
+    font-weight: 600;
+  }
+  .proto-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+</style>

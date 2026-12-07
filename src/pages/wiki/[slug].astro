@@ -1,0 +1,76 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TldrCard from '../../components/TldrCard.astro';
+import TopicClusterNav from '../../components/TopicClusterNav.astro';
+import FaqSection from '../../components/FaqSection.astro';
+import { SITE } from '../../config/site';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../../utils/seo';
+import { getClusterLinks } from '../../utils/cluster';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('wiki');
+  return entries.map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const currentUrl = `/wiki/${entry.slug}/`;
+const clusterLinks = await getClusterLinks(d.cluster, currentUrl, d.relatedSlugs);
+
+const definedTermSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'DefinedTerm',
+  name: d.term,
+  description: d.tldr,
+  inDefinedTermSet: `${SITE.url}/wiki/`,
+  url: `${SITE.url}${currentUrl}`,
+};
+
+const schemas: Record<string, unknown>[] = [
+  buildBreadcrumbSchema([
+    { name: '首页', url: '/' },
+    { name: '实体知识库', url: '/wiki/' },
+    { name: d.term, url: currentUrl },
+  ]),
+  definedTermSchema,
+];
+const faqSchema = buildFaqSchema(d.faq);
+if (faqSchema) schemas.push(faqSchema);
+---
+<BaseLayout title={d.title} description={d.description} ogType="article" schemas={schemas}>
+  <article class="container article-wrap">
+    <nav class="breadcrumb meta-text" aria-label="面包屑导航">
+      <a href="/">首页</a> / <a href="/wiki/">实体知识库</a> / <span>{d.term}</span>
+    </nav>
+
+    <header class="article-header">
+      <span class="badge badge-accent mono">{d.term}</span>
+      <h1>{d.title}</h1>
+      <p class="meta-text">最近校对：{d.updatedAt}</p>
+    </header>
+
+    <TldrCard summary={d.tldr} updatedAt={d.updatedAt} />
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <FaqSection items={d.faq} />
+
+    <TopicClusterNav
+      clusterName={d.cluster}
+      pillars={clusterLinks.pillars}
+      peers={clusterLinks.peers}
+    />
+  </article>
+</BaseLayout>
+
+<style>
+  .article-wrap { max-width: 820px; padding: 1.75rem 1.25rem 4rem; }
+  .breadcrumb { margin-bottom: 1rem; font-size: 0.85rem; }
+</style>

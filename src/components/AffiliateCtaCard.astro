@@ -1,0 +1,153 @@
+---
+import {
+  AFFILIATE_DISCLOSURE_SHORT,
+  AFFILIATE_REL,
+  getAffiliateRoute,
+  getGoHref,
+} from '../utils/affiliate';
+
+interface Props {
+  goSlug: string;
+  headline?: string;
+  highlights?: string[];
+  ctaText?: string;
+}
+
+const { goSlug, headline, highlights = [], ctaText = '前往服务商站点' } = Astro.props;
+const route = getAffiliateRoute(goSlug);
+const goHref = getGoHref(goSlug);
+const title = headline ?? (route ? `${route.providerName} · 第三方推广入口` : '第三方服务商入口');
+---
+<aside class="aff-card" aria-label="商业推广与优惠入口">
+  <div class="aff-main">
+    <div class="aff-top">
+      <span class="badge badge-accent">商业推广入口（非品牌官方）</span>
+      {route?.couponDiscount && (
+        <span class="badge badge-good">{route.couponDiscount}</span>
+      )}
+    </div>
+    <h3 class="aff-title">{title}</h3>
+    {highlights.length > 0 && (
+      <ul class="aff-highlights">
+        {highlights.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    )}
+    <p class="aff-disclosure">{AFFILIATE_DISCLOSURE_SHORT} 编辑评价独立于推广合作，具体服务条款以第三方官网为准。</p>
+  </div>
+
+  <div class="aff-actions">
+    {route?.couponCode && (
+      <button
+        type="button"
+        class="coupon-btn mono"
+        data-copy-code={route.couponCode}
+        title="点击复制优惠码"
+      >
+        <span class="coupon-label">优惠码</span>
+        <strong>{route.couponCode}</strong>
+        <span class="copy-hint">复制</span>
+      </button>
+    )}
+    <a href={goHref} target="_blank" rel={AFFILIATE_REL} class="btn btn-primary aff-go-btn">
+      {ctaText} &nearr;
+    </a>
+  </div>
+</aside>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-code]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const code = btn.dataset.copyCode;
+      if (!code) return;
+      try {
+        await navigator.clipboard.writeText(code);
+        const hint = btn.querySelector('.copy-hint');
+        if (hint) {
+          const prev = hint.textContent;
+          hint.textContent = '已复制';
+          setTimeout(() => {
+            hint.textContent = prev;
+          }, 1800);
+        }
+      } catch {
+        // Clipboard API fallback ignored
+      }
+    });
+  });
+</script>
+
+<style>
+  .aff-card {
+    background: linear-gradient(135deg, #FFFFFF 0%, #FDF8F2 100%);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: 1.35rem;
+    margin: 1.75rem 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    box-shadow: var(--shadow-card);
+    flex-wrap: wrap;
+  }
+  .aff-main {
+    flex: 1 1 320px;
+  }
+  .aff-top {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .aff-title {
+    margin: 0 0 0.45rem;
+    font-size: 1.18rem;
+  }
+  .aff-highlights {
+    margin: 0 0 0.55rem;
+    padding-left: 1.15rem;
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+  }
+  .aff-disclosure {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    line-height: 1.5;
+  }
+  .aff-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-width: 220px;
+  }
+  .coupon-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.8rem;
+    background: var(--bg-canvas-alt);
+    border: 1px dashed var(--accent-primary);
+    border-radius: var(--radius-sm);
+    color: var(--ink-primary);
+    font-size: 0.84rem;
+    cursor: pointer;
+  }
+  .coupon-label {
+    color: var(--ink-secondary);
+    font-family: var(--font-sans);
+  }
+  .copy-hint {
+    color: var(--accent-deep);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 0.78rem;
+  }
+  .aff-go-btn {
+    width: 100%;
+  }
+</style>

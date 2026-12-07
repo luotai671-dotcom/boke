@@ -1,0 +1,25 @@
+{
+  "version": "2026.12",
+  "updatedAt": "2026-12-07",
+  "routes": {
+    "tier1-ai-rotator": {
+      "providerName": "第一梯队智能分流（闪电鼠 / 大佬云）",
+      "active": true,
+      "couponCode": "sd88",
+      "couponDiscount": "主推梯队专属优惠",
+      "fallbackUrl": "https://chenpin.shandianshuaff.com/#/?code=m28TvPVX",
+      "targets": [
+        {
+          "id": "shandianshu-slot",
+          "url": "https://chenpin.shandianshuaff.com/#/?code=m28TvPVX",
+          "weight": 60
+        },
+        {
+          "id": "dalaoyun-slot",
+          "url": "https://chenpin01.dalaoyunaff.com/#/?code=GQ6CL6Km",
+          "weight": 40
+        }
+      ]
+    }
+  }
+}

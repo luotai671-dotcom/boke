@@ -1,0 +1,274 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import servicesData from '../data/services.json';
+import { AFFILIATE_DISCLOSURE_SHORT, AFFILIATE_REL, getGoHref } from '../utils/affiliate';
+
+const reviews = (await getCollection('reviews')).sort((a, b) => b.data.score - a.data.score);
+const rankings = await getCollection('rankings');
+const guides = await getCollection('guides');
+
+const featured = servicesData.services[0];
+const topTen = servicesData.services.slice(0, 10);
+---
+<BaseLayout title={SITE.name} description={SITE.description}>
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <span class="badge badge-accent">机场博客 · 2026 独立节点评测实验室</span>
+        <h1>客观、克制、数据驱动的跨境网络基础设施评测</h1>
+        <p class="hero-desc">
+          聚焦 <strong>IEPL / IPLC 专线</strong> 与 <strong>VLESS 协议</strong> 晚高峰实测。为跨境电商办公、AI 科研开发与 4K 流媒体用户筛选真正稳定、不虚标的优质节点服务。
+        </p>
+        <div class="hero-actions">
+          <a href={getGoHref(featured.slug)} target="_blank" rel={AFFILIATE_REL} class="btn btn-primary">
+            主推访问：{featured.name}（&yen;{featured.minMonthlyCny}/月起） &nearr;
+          </a>
+          <a href="/nodes-lab/" class="btn btn-secondary">查看全部 23 家实测排行</a>
+        </div>
+        <p class="disclosure-note">{AFFILIATE_DISCLOSURE_SHORT} 本站为独立第三方评测博客，非品牌官方。</p>
+      </div>
+
+      <div class="card hero-summary">
+        <div class="summary-head">
+          <span class="badge badge-good">Rank 1 · 本期主推</span>
+          <span class="meta-text mono">更新：{servicesData.updatedAt}</span>
+        </div>
+        <h3>{featured.name} · {featured.lineType}</h3>
+        <ul class="audience-list">
+          <li>
+            <strong>协议与起步价</strong>
+            <span class="mono">{featured.protocols.join('/')} · &yen;{featured.minMonthlyCny} 元/月起</span>
+          </li>
+          <li>
+            <strong>晚高峰三网实测</strong>
+            <span class="mono">电信 {featured.telecomMs}ms / 带宽 {featured.bandwidthMbps}Mbps / 丢包 {featured.packetLossPct}%</span>
+          </li>
+          <li>
+            <strong>专属优惠码</strong>
+            <span>
+              {featured.couponCode ? (
+                <button type="button" class="inline-copy mono" data-copy-code={featured.couponCode}>
+                  {featured.couponCode}（点击复制）
+                </button>
+              ) : '暂无'}
+            </span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="container section-block">
+    <div class="section-head">
+      <h2>2026 机场博客 Top 10 实测榜单</h2>
+      <a href="/nodes-lab/">查看完整 23 席排行 &rarr;</a>
+    </div>
+    <p class="disclosure-note" style="margin-bottom: 0.75rem;">
+      {AFFILIATE_DISCLOSURE_SHORT} 排名与编辑评价基于实测与公开参数整理，与商业推广保持明确区分。
+    </p>
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>排名</th>
+            <th>服务商</th>
+            <th>线路架构</th>
+            <th>协议</th>
+            <th>起步价</th>
+            <th>优惠码</th>
+            <th>评分</th>
+            <th>直达官网</th>
+          </tr>
+        </thead>
+        <tbody>
+          {topTen.map((svc) => (
+            <tr class:list={[{ 'featured-row': svc.isFeatured }]}>
+              <td class="mono"><strong>#{svc.rank}</strong></td>
+              <td>
+                {svc.reviewSlug ? (
+                  <a href={`/reviews/${svc.reviewSlug}/`}><strong>{svc.name}</strong></a>
+                ) : (
+                  <strong>{svc.name}</strong>
+                )}
+                {svc.isFeatured && <span class="badge badge-accent row-badge">主推</span>}
+              </td>
+              <td>{svc.lineType}</td>
+              <td class="mono">{svc.protocols.join('/')}</td>
+              <td class="mono">&yen;{svc.minMonthlyCny}/月</td>
+              <td>
+                {svc.couponCode ? (
+                  <button type="button" class="mini-copy mono" data-copy-code={svc.couponCode} title="点击复制优惠码">
+                    {svc.couponCode}
+                  </button>
+                ) : (
+                  <span class="meta-text">-</span>
+                )}
+              </td>
+              <td class="mono good">{svc.score.toFixed(1)}</td>
+              <td>
+                <a href={getGoHref(svc.slug)} target="_blank" rel={AFFILIATE_REL} class="go-link">
+                  访问服务商 &nearr;
+                </a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="container section-block">
+    <div class="section-head">
+      <h2>深度实测报告</h2>
+      <a href="/reviews/">全部评测 &rarr;</a>
+    </div>
+    <div class="grid-2">
+      {reviews.map((review) => (
+        <article class="card card-interactive review-card">
+          <div class="card-top">
+            <span class="badge badge-accent">{review.data.verdictBadge}</span>
+            <span class="score mono">{review.data.score.toFixed(1)} / 10</span>
+          </div>
+          <h3>
+            <a href={`/reviews/${review.slug}/`}>{review.data.title}</a>
+          </h3>
+          <p class="meta-text">{review.data.tldr}</p>
+          <div class="metric-strip mono">
+            <span>电信 {review.data.peakMetrics.telecomMs}ms</span>
+            <span>带宽 {review.data.peakMetrics.bandwidthMbps}Mbps</span>
+            <span>&yen;{review.data.pricing.minMonthlyCny}/月起</span>
+          </div>
+          <div class="card-actions">
+            <a href={`/reviews/${review.slug}/`} class="btn btn-secondary">阅读实测报告</a>
+            <a href={getGoHref(review.data.goSlug)} target="_blank" rel={AFFILIATE_REL} class="btn btn-primary">
+              访问服务商 &nearr;
+            </a>
+          </div>
+          <p class="disclosure-note" style="margin-top: 0.55rem;">{AFFILIATE_DISCLOSURE_SHORT}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="container section-block">
+    <div class="grid-2">
+      <div>
+        <div class="section-head">
+          <h2>场景化横向榜单</h2>
+          <a href="/rankings/">全部榜单 &rarr;</a>
+        </div>
+        <div class="stack-list">
+          {rankings.map((item) => (
+            <a href={`/rankings/${item.slug}/`} class="card card-interactive list-item-card">
+              <span class="badge badge-neutral">{item.data.scenario}</span>
+              <h3>{item.data.title}</h3>
+              <p class="meta-text">{item.data.description}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <div class="section-head">
+          <h2>协议科普与配置指南</h2>
+          <a href="/guides/">全部指南 &rarr;</a>
+        </div>
+        <div class="stack-list">
+          {guides.map((item) => (
+            <a href={`/guides/${item.slug}/`} class="card card-interactive list-item-card">
+              <span class="badge badge-neutral">{item.data.category} · {item.data.difficulty}</span>
+              <h3>{item.data.title}</h3>
+              <p class="meta-text">{item.data.description}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-code]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const code = btn.dataset.copyCode;
+      if (!code) return;
+      try {
+        await navigator.clipboard.writeText(code);
+        const oldText = btn.textContent;
+        btn.textContent = '已复制';
+        setTimeout(() => {
+          btn.textContent = oldText;
+        }, 1500);
+      } catch {
+        // ignore
+      }
+    });
+  });
+</script>
+
+<style>
+  .hero {
+    padding: 3rem 0 2.25rem;
+    border-bottom: 1px solid var(--border-warm);
+    background: linear-gradient(180deg, var(--bg-canvas) 0%, var(--bg-canvas-alt) 100%);
+  }
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 2rem;
+    align-items: center;
+  }
+  .hero-copy h1 { margin-top: 0.75rem; margin-bottom: 0.9rem; }
+  .hero-desc { color: var(--ink-secondary); font-size: 1.02rem; margin-bottom: 1.4rem; }
+  .hero-actions { display: flex; gap: 0.85rem; flex-wrap: wrap; }
+  .disclosure-note { margin: 0.65rem 0 0; font-size: 0.78rem; color: var(--ink-muted); }
+  .summary-head { display: flex; justify-content: space-between; align-items: center; }
+  .hero-summary h3 { margin: 0.75rem 0; }
+  .audience-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+  .audience-list li { display: flex; flex-direction: column; padding-bottom: 0.65rem; border-bottom: 1px dashed var(--border-warm); }
+  .audience-list li:last-child { border-bottom: none; padding-bottom: 0; }
+  .audience-list span { font-size: 0.86rem; color: var(--ink-secondary); }
+  .inline-copy, .mini-copy {
+    background: var(--accent-soft);
+    color: var(--accent-deep);
+    border: 1px dashed var(--accent-primary);
+    border-radius: 4px;
+    padding: 0.15rem 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .featured-row { background: #FDF8F2; }
+  .row-badge { margin-left: 0.4rem; }
+  .good { color: var(--status-good); font-weight: 700; }
+  .go-link { font-weight: 600; }
+  .section-block { margin-top: 2.75rem; }
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1rem; }
+  .section-head h2 { margin: 0; border-bottom: none; padding-bottom: 0; }
+  .review-card .card-top { display: flex; justify-content: space-between; align-items: center; }
+  .review-card .score { font-weight: 700; color: var(--accent-deep); }
+  .review-card h3 { margin: 0.65rem 0 0.5rem; }
+  .review-card h3 a { color: var(--ink-primary); text-decoration: none; }
+  .review-card h3 a:hover { color: var(--accent-deep); }
+  .metric-strip {
+    display: flex;
+    gap: 0.9rem;
+    flex-wrap: wrap;
+    font-size: 0.82rem;
+    color: var(--status-good);
+    background: var(--status-good-bg);
+    padding: 0.45rem 0.7rem;
+    border-radius: var(--radius-sm);
+    margin: 0.85rem 0 1rem;
+  }
+  .card-actions { display: flex; gap: 0.65rem; flex-wrap: wrap; }
+  .stack-list { display: flex; flex-direction: column; gap: 0.95rem; }
+  .list-item-card { text-decoration: none; color: inherit; }
+  .list-item-card h3 { margin: 0.45rem 0 0.35rem; font-size: 1.08rem; }
+  .list-item-card p { margin: 0; }
+  @media (max-width: 860px) {
+    .hero-inner { grid-template-columns: 1fr; }
+  }
+</style>

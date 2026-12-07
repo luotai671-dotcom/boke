@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { buildBreadcrumbSchema } from '../../utils/seo';
+
+const rankings = await getCollection('rankings');
+const breadcrumb = buildBreadcrumbSchema([
+  { name: '首页', url: '/' },
+  { name: '场景榜单', url: '/rankings/' },
+]);
+---
+<BaseLayout
+  title="场景化机场横向对比榜单"
+  description="针对 AI 开发科研、跨境电商外贸、4K 流媒体与高性价比日常场景的横向对比榜单与避坑清单。"
+  schemas={[breadcrumb]}
+>
+  <section class="container page-wrap">
+    <header class="page-head">
+      <span class="badge badge-accent">Scenario Rankings</span>
+      <h1>场景化横向对比榜单</h1>
+      <p class="meta-text">按真实使用场景而非营销噱头划分梯队，支持快速对比协议栈、原生 IP 解锁与长期性价比。</p>
+    </header>
+
+    <div class="grid-2">
+      {rankings.map((item) => (
+        <a href={`/rankings/${item.slug}/`} class="card card-interactive rank-card">
+          <span class="badge badge-accent">{item.data.scenario}</span>
+          <h2>{item.data.title}</h2>
+          <p class="meta-text">{item.data.tldr}</p>
+          <span class="read-more">查看完整横向对比 &rarr;</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-wrap { padding: 2.25rem 1.25rem; }
+  .page-head { margin-bottom: 1.75rem; }
+  .page-head h1 { margin: 0.55rem 0 0.45rem; }
+  .rank-card { text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 0.55rem; }
+  .rank-card h2 { border: none; padding: 0; margin: 0.25rem 0 0; font-size: 1.25rem; }
+  .read-more { font-weight: 600; color: var(--accent-deep); font-size: 0.9rem; margin-top: auto; }
+</style>

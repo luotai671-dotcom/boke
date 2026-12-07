@@ -1,0 +1,89 @@
+---
+import type { ClusterLink } from '../utils/cluster';
+
+interface Props {
+  clusterName: string;
+  pillars: ClusterLink[];
+  peers: ClusterLink[];
+}
+
+const { clusterName, pillars, peers } = Astro.props;
+const hasLinks = pillars.length > 0 || peers.length > 0;
+---
+{hasLinks && (
+  <section class="cluster-box" aria-label="主题集群延伸阅读">
+    <div class="cluster-header">
+      <span class="badge badge-neutral">Topic Cluster · {clusterName}</span>
+      <h3>同专题深度关联阅读</h3>
+    </div>
+
+    {pillars.length > 0 && (
+      <div class="cluster-group">
+        <span class="group-label">核心支柱指南（Pillar）</span>
+        <div class="grid-2">
+          {pillars.map((item) => (
+            <a href={item.url} class="card card-interactive cluster-card">
+              <span class="badge badge-accent">{item.typeLabel}</span>
+              <strong>{item.title}</strong>
+              <p>{item.description}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
+
+    {peers.length > 0 && (
+      <div class="cluster-group">
+        <span class="group-label">关联实测与教程（Cluster）</span>
+        <div class="grid-2">
+          {peers.map((item) => (
+            <a href={item.url} class="card card-interactive cluster-card">
+              <span class="badge badge-neutral">{item.typeLabel}</span>
+              <strong>{item.title}</strong>
+              <p>{item.description}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
+  </section>
+)}
+
+<style>
+  .cluster-box {
+    margin: 2.5rem 0 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-warm);
+  }
+  .cluster-header h3 {
+    margin: 0.5rem 0 1rem;
+  }
+  .cluster-group {
+    margin-bottom: 1.25rem;
+  }
+  .group-label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--ink-secondary);
+    font-weight: 600;
+    margin-bottom: 0.6rem;
+  }
+  .cluster-card {
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .cluster-card strong {
+    color: var(--ink-primary);
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .cluster-card p {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--ink-secondary);
+    line-height: 1.5;
+  }
+</style>

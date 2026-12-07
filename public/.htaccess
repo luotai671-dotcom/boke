@@ -1,0 +1,57 @@
+# 机场博客 - Apache 静态部署与商业外链 302 网关配置（自动生成）
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # 商业推广外链统一由服务端 302 跳转并保留邀请码参数 (NE 防止 # 被转义)
+  RewriteRule ^go/shandianshu/?$ https://chenpin.shandianshuaff.com/#/?code=m28TvPVX [R=302,L,NE]
+  RewriteRule ^go/dalaoyun/?$ https://chenpin01.dalaoyunaff.com/#/?code=GQ6CL6Km [R=302,L,NE]
+  RewriteRule ^go/shenxing/?$ https://chenpingan01.shenxingaff.com/#/?code=RZ48f9wP [R=302,L,NE]
+  RewriteRule ^go/liulianyun/?$ https://chenpingan.liulianyunaff.com/#/?code=7pdjs9zt [R=302,L,NE]
+  RewriteRule ^go/yunjiexian/?$ https://chenpinga.yunjiexianaff.com/#/?code=rTCMGvQT [R=302,L,NE]
+  RewriteRule ^go/huanqiuti/?$ https://chenpingan01.huanqiutiaff.com/#/?code=FGCcYdFo [R=302,L,NE]
+  RewriteRule ^go/jilianyun/?$ https://haozevpn.jlyvipaff.com/#/?code=6h2TMD5b [R=302,L,NE]
+  RewriteRule ^go/shanyue/?$ https://koolykh88.flashleapaff.com/#/?code=vIqdvntr [R=302,L,NE]
+  RewriteRule ^go/yinxingren/?$ https://lw.invisibleaff.com/#/?code=8msgQBgl [R=302,L,NE]
+  RewriteRule ^go/sujie/?$ https://pygllc.speedworldaff.cc/#/?code=ll8LjYBJ [R=302,L,NE]
+  RewriteRule ^go/guangsuyun/?$ https://hu8jnfv.gsyvipaff.com/#/?code=vELLETdq [R=302,L,NE]
+  RewriteRule ^go/feiv/?$ https://xz.flyvaff.com/#/?code=MfoDYZhb [R=302,L,NE]
+  RewriteRule ^go/lingdongyun/?$ https://xv.lingdongaff.com/#/?code=o90hdEVFl [R=302,L,NE]
+  RewriteRule ^go/kunpeng/?$ https://kunpengjiasu.com/#/register?code=oBWoiCcv [R=302,L,NE]
+  RewriteRule ^go/ermaoyun/?$ https://server.ermaotztz3.homes/#/?code=Vf45aB7S [R=302,L,NE]
+  RewriteRule ^go/bianyuan/?$ https://wep.edgenovaaff.com/#/?code=papME7sh [R=302,L,NE]
+  RewriteRule ^go/guangnianti/?$ https://gnt001.gntvipaff.cc/#/?code=rN3ybxa7 [R=302,L,NE]
+  RewriteRule ^go/muguang/?$ https://njn.twilightaff.com/#/?code=AwUDlUfF [R=302,L,NE]
+  RewriteRule ^go/shunyun/?$ https://ddd.jichang.best/#/register?code=weN73kGq [R=302,L,NE]
+  RewriteRule ^go/tiziyun/?$ https://hz.ladderaff.com/#/?code=F0toRraB [R=302,L,NE]
+  RewriteRule ^go/xingdaomeng/?$ https://rweqr.xdmttt4.click/#/?code=lSVhHFnY [R=302,L,NE]
+  RewriteRule ^go/langwang/?$ https://sa.wavenetaff.com/#/?code=SYKgKyc7 [R=302,L,NE]
+  RewriteRule ^go/yuntu/?$ https://super.ytjcok.org/#/register?code=BKvuyYJI [R=302,L,NE]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+
+  <FilesMatch "^(go|index)\.html$">
+    Header set Cache-Control "public, max-age=300"
+  </FilesMatch>
+</IfModule>
+
+# 禁止搜索引擎索引 /go/ 中转目录
+<If "%{REQUEST_URI} =~ m#^/go/#">
+  Header set X-Robots-Tag "noindex, nofollow"
+</If>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css application/javascript application/json
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+</IfModule>

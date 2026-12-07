@@ -1,0 +1,97 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import keywordsData from '../../data/keywords.json';
+import { buildBreadcrumbSchema } from '../../utils/seo';
+
+const [reviews, rankings, guides, wiki] = await Promise.all([
+  getCollection('reviews'),
+  getCollection('rankings'),
+  getCollection('guides'),
+  getCollection('wiki'),
+]);
+
+const breadcrumb = buildBreadcrumbSchema([
+  { name: '首页', url: '/' },
+  { name: '专题集群与知识地图', url: '/topics/' },
+]);
+---
+<BaseLayout
+  title="全站专题集群与 SEO/GEO 知识地图"
+  description="机场博客三大内容体系（深度评测与榜单、协议百科与教程、价格与决策工具）及 11 大搜索维度全景导航。"
+  schemas={[breadcrumb]}
+>
+  <section class="container page-wrap">
+    <header class="page-head">
+      <span class="badge badge-accent">Topic Clusters &amp; Knowledge Graph</span>
+      <h1>全站专题集群与核心知识地图</h1>
+      <p class="meta-text">系统化组织全站评测、横向对比、协议百科、避坑指南与决策工具，方便快速检索与 AI 语义索引。</p>
+    </header>
+
+    <div class="grid-3 pillars-grid">
+      <section class="card">
+        <h2>深度评测与榜单</h2>
+        <ul class="topic-list">
+          {rankings.map((r) => (
+            <li><a href={`/rankings/${r.slug}/`}>{r.data.title}</a></li>
+          ))}
+          {reviews.map((r) => (
+            <li><a href={`/reviews/${r.slug}/`}>{r.data.title}</a></li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>协议百科与教程</h2>
+        <ul class="topic-list">
+          {wiki.map((w) => (
+            <li><a href={`/wiki/${w.slug}/`}>{w.data.title}</a></li>
+          ))}
+          {guides.map((g) => (
+            <li><a href={`/guides/${g.slug}/`}>{g.data.title}</a></li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>数据资产与工具</h2>
+        <ul class="topic-list">
+          <li><a href="/nodes-lab/">2026 晚高峰测速实验室（23 家完整排行）</a></li>
+          <li><a href="/pricing/">2026 机场套餐价格数据库（阶梯对比）</a></li>
+          <li><a href="/tools/">智能机场选型器 &amp; 单 GB 成本精算器</a></li>
+          <li><a href="/search/">Pagefind 全站静态全文检索</a></li>
+          <li><a href="/llms.txt">LLMs.txt（AI 索引清单）</a></li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="kw-matrix">
+      <h2>核心搜索意图与主题覆盖矩阵</h2>
+      <div class="grid-2">
+        {keywordsData.dimensions.map((dim) => (
+          <div class="card kw-card">
+            <h3>{dim.name}</h3>
+            <ul>
+              {dim.keywords.map((kw) => (
+                <li>
+                  <a href={kw.targetUrl}>{kw.term}</a>
+                  <span class="badge badge-neutral mono">{kw.priority}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-wrap { padding: 2.25rem 1.25rem 4rem; }
+  .page-head { margin-bottom: 1.75rem; }
+  .page-head h1 { margin: 0.55rem 0 0.45rem; }
+  .pillars-grid h2, .kw-card h3 { margin-top: 0; font-size: 1.15rem; }
+  .topic-list, .kw-card ul { padding-left: 1.1rem; margin: 0; display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.9rem; }
+  .kw-matrix { margin-top: 2.5rem; }
+  .kw-card li { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+</style>

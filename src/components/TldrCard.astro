@@ -1,0 +1,101 @@
+---
+interface MetricItem {
+  label: string;
+  value: string;
+  tone?: 'good' | 'warn' | 'bad' | 'neutral';
+}
+
+interface Props {
+  summary: string;
+  updatedAt: string;
+  sourceLabel?: string;
+  metrics?: MetricItem[];
+}
+
+const {
+  summary,
+  updatedAt,
+  sourceLabel = '数据口径：独立核验记录',
+  metrics = [],
+} = Astro.props;
+---
+<section class="tldr-card" aria-label="核心结论与可追溯指标">
+  <div class="tldr-header">
+    <div class="tldr-badges">
+      <span class="badge badge-accent">Answer-First 核心结论</span>
+      <span class="badge badge-neutral">{sourceLabel}</span>
+    </div>
+    <span class="meta-text mono">统计更新：{updatedAt}</span>
+  </div>
+  <p class="tldr-summary">{summary}</p>
+  {metrics.length > 0 && (
+    <div class="tldr-metrics">
+      {metrics.map((m) => (
+        <div class="tldr-metric-item">
+          <span class="tldr-metric-label">{m.label}</span>
+          <span class:list={['tldr-metric-value', 'mono', `tone-${m.tone ?? 'neutral'}`]}>
+            {m.value}
+          </span>
+        </div>
+      ))}
+    </div>
+  )}
+</section>
+
+<style>
+  .tldr-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-left: 4px solid var(--accent-primary);
+    border-radius: var(--radius-md);
+    padding: 1.2rem 1.35rem;
+    margin: 1.25rem 0 1.75rem;
+    box-shadow: var(--shadow-card);
+  }
+  .tldr-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.65rem;
+    flex-wrap: wrap;
+  }
+  .tldr-badges {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .tldr-summary {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--ink-primary);
+    line-height: 1.65;
+  }
+  .tldr-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding-top: 0.9rem;
+    border-top: 1px dashed var(--border-warm);
+  }
+  .tldr-metric-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .tldr-metric-label {
+    font-size: 0.76rem;
+    color: var(--ink-secondary);
+  }
+  .tldr-metric-value {
+    font-size: 0.96rem;
+    font-weight: 700;
+  }
+  .tone-good { color: var(--status-good); }
+  .tone-warn { color: #9A6B10; }
+  .tone-bad { color: var(--status-bad); }
+  .tone-neutral { color: var(--ink-primary); }
+</style>
